@@ -348,7 +348,7 @@ input[type="text"], input[type="number"], input[type="date"], textarea, select {
   font-family: inherit;
 }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
-textarea { resize: vertical; min-height: 54px; }
+textarea { resize: none; min-height: 54px; overflow: hidden; }
 select option { background: var(--bg-secondary); }
 input[type="range"] { background: none; border: none; padding: 0; width: 100%; cursor: pointer; }
 

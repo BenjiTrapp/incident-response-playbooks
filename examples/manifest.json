@@ -63,5 +63,10 @@
     "filename": "infostealer-rat-t1555.json",
     "name": "Infostealer with RAT Deployment on Developer Workstation (T1555)",
     "description": "Developer workstation compromised by infostealer with second-stage RAT and C2 beaconing. Covers TTP hunting, C2/malware distribution takedown requests, full credential rotation, privilege assessment, supply chain integrity verification, and environment hardening. ATT&CK: T1555, T1219, T1071, T1204, T1539, T1528, T1195, T1547. D3FEND: Network Isolation, Credential Rotation, DNS Denylisting, Process Spawn Analysis, Executable Allowlisting."
+  },
+  {
+    "filename": "endpoint-malware-t1204.json",
+    "name": "Endpoint Malware Detection & Response (T1204)",
+    "description": "Generic endpoint malware incident response playbook for when EDR/AV detects malware on a corporate workstation or server. Covers full lifecycle: triage and severity classification, static/dynamic malware analysis, endpoint isolation and IOC blocking, forensic investigation (lateral movement, data exfiltration assessment), persistence eradication or full reimage, hardened recovery, and post-incident review with MTTC/MTTR metrics. ATT&CK: T1204, T1059, T1547, T1053, T1036, T1027, T1071, T1055. D3FEND: Process Spawn Analysis, Network Isolation, File Hashing, Dynamic Analysis, Executable Allowlisting, DNS Denylisting."
   }
 ]

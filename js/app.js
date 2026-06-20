@@ -3785,7 +3785,9 @@ class RaccoonIRApp {
   _textareaInput(id, value, onChange) {
     const ta = document.createElement('textarea');
     ta.value = value || '';
-    ta.addEventListener('input', () => onChange(ta.value));
+    const autoResize = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    ta.addEventListener('input', () => { onChange(ta.value); autoResize(); });
+    requestAnimationFrame(autoResize);
     return ta;
   }
 
