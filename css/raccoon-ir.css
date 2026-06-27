@@ -267,6 +267,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   cursor: default;
   background: var(--bg-primary);
   display: block;
+  /* Let the touch→mouse bridge own all gestures (pan / pinch / long-press) */
+  touch-action: none;
 }
 
 /* Zoom controls overlay */
@@ -764,6 +766,188 @@ input[type="range"] { background: none; border: none; padding: 0; width: 100%; c
 .about-refs { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .about-refs li { font-size: 12px; color: var(--text-secondary); line-height: 1.6; border-left: 3px solid var(--border-light); padding-left: 12px; }
 .about-refs strong { color: var(--text-primary); }
+
+/* ============================================================
+   MOBILE / SMARTPHONE LAYOUT
+   Burger-driven drawers, bottom sheet, touch targets.
+   Adapted from PurpleSkjaldborg's smartphone settings.
+   ============================================================ */
+
+/* Dimmed backdrop behind the explorer drawer / actions menu */
+#mobile-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 498;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+#mobile-overlay.show { display: block; }
+
+/* Burger / icon buttons — hidden on desktop, shown in the mobile media query */
+.mobile-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 11px;
+  font-size: 18px;
+  line-height: 1;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  border-radius: 4px;
+}
+.mobile-burger:hover { background: var(--bg-panel); border-color: var(--accent); }
+
+/* Header toolbar collapsed into a dropdown */
+#actions-menu {
+  display: none;
+  position: fixed;
+  top: calc(var(--header-height) + 4px);
+  right: 8px;
+  min-width: 210px;
+  z-index: 600;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 5px 0;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+#actions-menu.show { display: block; }
+.am-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s;
+}
+.am-item:hover { background: var(--bg-tertiary); }
+.am-item.disabled { opacity: 0.35; pointer-events: none; }
+.am-sep { height: 1px; background: var(--border); margin: 4px 10px; }
+
+/* Panel close button + bottom-sheet drag handle (mobile only) */
+.panel-close {
+  display: none;
+  background: none; border: none;
+  color: var(--text-muted);
+  font-size: 20px; line-height: 1;
+  cursor: pointer; padding: 2px 6px;
+}
+.panel-close:hover { background: none; border: none; color: var(--danger); }
+.sheet-handle {
+  display: none;
+  justify-content: center;
+  padding: 8px 0 4px;
+  cursor: pointer;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.sheet-handle-bar { width: 44px; height: 4px; border-radius: 2px; background: var(--border-light); }
+
+@media (max-width: 767px) {
+  /* --- Header: [☰] title [▤] [⋯] --- */
+  #app-header { padding: 0 8px; gap: 8px; }
+  .header-toolbar { display: none; }
+  .app-title { flex: 1; min-width: 0; overflow: hidden; }
+  .app-name { font-size: 14px; }
+  .current-filename-display { display: none !important; }
+  #btn-explorer-menu,
+  #btn-props-menu,
+  #btn-actions-menu-toggle { display: flex; }
+
+  /* --- Tab bar: horizontal scroll --- */
+  #tab-bar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 6px;
+  }
+  #tab-bar::-webkit-scrollbar { height: 0; }
+  .tab { white-space: nowrap; flex-shrink: 0; padding: 6px 12px; }
+
+  /* --- Panels leave the flow; canvas takes full width --- */
+  .panel-resizer { display: none; }
+
+  /* Model Explorer → left slide-in drawer */
+  #model-explorer {
+    position: fixed; top: 0; bottom: 0; left: -100%;
+    width: 280px; max-width: 85vw;
+    z-index: 499;
+    box-shadow: 6px 0 40px rgba(0, 0, 0, 0.6);
+    transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #model-explorer.mob-open { left: 0; }
+
+  /* Properties → bottom sheet */
+  #properties-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    width: 100%; height: 70vh; max-height: 85dvh;
+    z-index: 499;
+    border-top: 1px solid var(--border-light);
+    border-radius: 16px 16px 0 0;
+    transform: translateY(105%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #properties-panel.mob-open { transform: translateY(0); }
+
+  .panel-close { display: block; }
+  #properties-panel .sheet-handle { display: flex; }
+
+  /* --- Bigger touch targets --- */
+  .zoom-controls { right: 12px; bottom: 16px; }
+  .zoom-btn { width: 42px; height: 42px; font-size: 22px; }
+  .tree-item { padding: 8px; }
+  .ctx-item { padding: 11px 16px; }
+
+  /* Modal / help fit small screens */
+  #modal-dialog { min-width: 0; width: 94vw; }
+  .help-panel { width: 96vw; height: 92vh; }
+  .tut-wrap { flex-direction: column; }
+  .tut-toc {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+  }
+  .tut-content { padding: 16px; }
+
+  /* --- View toolbar (DM/PB/Impact): scroll instead of wrap --- */
+  #view-toolbar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+  }
+  #view-toolbar::-webkit-scrollbar { height: 0; }
+  #view-toolbar .tool-btn,
+  #view-toolbar .tool-sep,
+  #view-toolbar .tool-select { flex-shrink: 0; }
+  .zoom-info { margin-left: 8px; }
+  #pb-breadcrumb { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+
+  /* --- Metrics: tighter padding, scrollable tables, smaller bars --- */
+  #metrics-content,
+  #symbiosis-content { padding: 12px; }
+  #mitre-content { padding: 12px !important; }
+  .metrics-table { font-size: 11px; }
+  .metrics-table th,
+  .metrics-table td { padding: 6px 7px; }
+  .prob-bar-bg { width: 54px; }
+  .stat-cards { gap: 8px; }
+  .stat-card { min-width: 0; flex: 1 1 calc(50% - 8px); padding: 12px 10px; }
+  .stat-card .stat-val { font-size: 18px; }
+
+  /* --- SYMBIOSIS: single column --- */
+  .symb-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  /* --- Metamodel viewer grids: single column --- */
+  .mm-class-grid,
+  .mm-enum-grid { grid-template-columns: 1fr; }
+}
 
 /* ===== PRINT / PDF STYLES ===== */
 

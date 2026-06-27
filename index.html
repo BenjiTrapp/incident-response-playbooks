@@ -13,6 +13,7 @@
        HEADER  (logo + file operations toolbar)
        ============================================================ -->
   <div id="app-header">
+    <button id="btn-explorer-menu" class="mobile-burger" title="Model Explorer">☰</button>
     <div class="app-title">
       <span class="app-logo">🦝</span>
       <span class="app-name">RaccoonIR</span>
@@ -36,6 +37,9 @@
       <button id="btn-print" title="Print / Download as PDF" onclick="window.print()">Print PDF</button>
       <span id="current-filename" class="current-filename-display" title="Current file" style="display:none"></span>
     </div>
+
+    <button id="btn-props-menu"  class="mobile-burger" title="Properties">▤</button>
+    <button id="btn-actions-menu-toggle" class="mobile-burger" title="Actions">⋯</button>
   </div>
 
   <!-- ============================================================
@@ -59,6 +63,7 @@
     <div id="model-explorer">
       <div class="panel-header">
         <span>Model Explorer</span>
+        <button class="panel-close" id="btn-explorer-close" title="Close">×</button>
       </div>
       <div id="explorer-content">
         <!-- populated dynamically by app.js -->
@@ -196,8 +201,10 @@
 
     <!-- ---- Right: Properties panel ---- -->
     <div id="properties-panel">
+      <div class="sheet-handle" id="props-handle"><div class="sheet-handle-bar"></div></div>
       <div class="panel-header">
         <span>Properties</span>
+        <button class="panel-close" id="btn-props-close" title="Close">×</button>
       </div>
       <div id="properties-content">
         <p class="no-selection">Select an element to view its properties.</p>
@@ -221,6 +228,26 @@
      ============================================================ -->
 <div id="context-menu" class="hidden">
   <ul id="context-menu-items"></ul>
+</div>
+
+<!-- ============================================================
+     MOBILE  (overlay backdrop + actions dropdown)
+     ============================================================ -->
+<div id="mobile-overlay"></div>
+<div id="actions-menu">
+  <div class="am-item" data-trigger="btn-new">New</div>
+  <div class="am-item" data-trigger="btn-open">Open</div>
+  <div class="am-item" data-trigger="btn-library">Library</div>
+  <div class="am-item" data-trigger="btn-save">Save</div>
+  <div class="am-sep"></div>
+  <div class="am-item" data-trigger="btn-import">Import</div>
+  <div class="am-item" data-trigger="btn-export">Export Model</div>
+  <div class="am-sep"></div>
+  <div class="am-item" id="am-undo" data-trigger="btn-undo">Undo</div>
+  <div class="am-item" id="am-redo" data-trigger="btn-redo">Redo</div>
+  <div class="am-sep"></div>
+  <div class="am-item" data-trigger="btn-help">? Help</div>
+  <div class="am-item" data-trigger="btn-print">Print PDF</div>
 </div>
 
 <!-- ============================================================
@@ -386,6 +413,7 @@
 <script src="js/metamodel-data.js"></script>
 <script src="js/help.js"></script>
 <script src="js/app.js"></script>
+<script src="js/mobile-touch.js"></script>
 <script>
 // Print PDF: populate date and clone ALL views into print placeholders
 (function() {
@@ -747,6 +775,104 @@
     impactView.selectedDMId = savedIVDM;
     impactView.selectedRootProcessId = savedIVProc;
     impactView.render();
+  });
+})();
+</script>
+
+<script>
+/* =====================================================================
+   MOBILE — explorer drawer + properties bottom-sheet + actions menu
+   Adapted from PurpleSkjaldborg's smartphone layout.
+   ===================================================================== */
+(function () {
+  var isMob = function () { return window.innerWidth <= 767; };
+  var overlay     = document.getElementById('mobile-overlay');
+  var explorer    = document.getElementById('model-explorer');
+  var props       = document.getElementById('properties-panel');
+  var actionsMenu = document.getElementById('actions-menu');
+  if (!overlay || !explorer || !props || !actionsMenu) return;
+
+  function syncOverlay() {
+    if (explorer.classList.contains('mob-open')) overlay.classList.add('show');
+    else overlay.classList.remove('show');
+  }
+  function openExplorer()  { explorer.classList.add('mob-open'); overlay.classList.add('show'); closeActions(); }
+  function closeExplorer() { explorer.classList.remove('mob-open'); syncOverlay(); }
+  function openProps()     { if (isMob()) props.classList.add('mob-open'); }
+  function closeProps()    { props.classList.remove('mob-open'); }
+  function closeActions()  { actionsMenu.classList.remove('show'); }
+
+  document.getElementById('btn-explorer-menu').addEventListener('click', function (e) { e.stopPropagation(); openExplorer(); });
+  document.getElementById('btn-explorer-close').addEventListener('click', closeExplorer);
+  document.getElementById('btn-props-menu').addEventListener('click', function (e) { e.stopPropagation(); openProps(); });
+  document.getElementById('btn-props-close').addEventListener('click', closeProps);
+  document.getElementById('btn-actions-menu-toggle').addEventListener('click', function (e) { e.stopPropagation(); actionsMenu.classList.toggle('show'); });
+
+  // Tap the dimmed backdrop or anywhere else → dismiss open chrome
+  overlay.addEventListener('click', function () { closeExplorer(); closeActions(); });
+  document.addEventListener('click', closeActions);
+
+  // Actions menu items proxy-click the (hidden) header toolbar buttons
+  actionsMenu.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var item = e.target.closest('.am-item');
+    if (!item) return;
+    var target = document.getElementById(item.dataset.trigger);
+    if (target) target.click();
+    closeActions();
+  });
+
+  // Mirror Undo/Redo disabled state into the actions menu
+  var amUndo = document.getElementById('am-undo');
+  var amRedo = document.getElementById('am-redo');
+  var btnUndo = document.getElementById('btn-undo');
+  var btnRedo = document.getElementById('btn-redo');
+  if (amUndo && amRedo && btnUndo && btnRedo) {
+    var sync = function () {
+      amUndo.classList.toggle('disabled', btnUndo.disabled);
+      amRedo.classList.toggle('disabled', btnRedo.disabled);
+    };
+    var obs = new MutationObserver(sync);
+    obs.observe(btnUndo, { attributes: true, attributeFilter: ['disabled'] });
+    obs.observe(btnRedo, { attributes: true, attributeFilter: ['disabled'] });
+    sync();
+  }
+
+  // Tapping a tree item closes the explorer drawer
+  var explorerContent = document.getElementById('explorer-content');
+  if (explorerContent) {
+    explorerContent.addEventListener('click', function (e) {
+      if (isMob() && e.target.closest('.tree-item')) closeExplorer();
+    });
+  }
+
+  // Auto-open the properties sheet on mobile when an element gets selected
+  var propsContent = document.getElementById('properties-content');
+  if (propsContent) {
+    var pObs = new MutationObserver(function () {
+      if (!isMob()) return;
+      if (!propsContent.querySelector('.no-selection') && propsContent.children.length > 0) openProps();
+    });
+    pObs.observe(propsContent, { childList: true });
+  }
+
+  // Drag the handle down (or tap it) to dismiss the properties sheet
+  var handle = document.getElementById('props-handle');
+  if (handle) {
+    var startY = null;
+    handle.addEventListener('pointerdown', function (e) { startY = e.clientY; });
+    handle.addEventListener('pointermove', function (e) { if (startY !== null && e.clientY - startY > 48) { closeProps(); startY = null; } });
+    handle.addEventListener('pointerup',   function (e) { if (startY !== null && e.clientY - startY < 10) closeProps(); startY = null; });
+  }
+
+  // Clean up drawer state when growing back to desktop width
+  window.addEventListener('resize', function () {
+    if (!isMob()) {
+      explorer.classList.remove('mob-open');
+      props.classList.remove('mob-open');
+      overlay.classList.remove('show');
+      closeActions();
+    }
   });
 })();
 </script>
