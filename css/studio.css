@@ -1,0 +1,94 @@
+:root {
+  --bg-primary:#0d1018; --bg-secondary:#171b28; --bg-tertiary:#22283a;
+  --bg-panel:#131723; --bg-toolbar:#111521; --text-primary:#f4f4fc;
+  --text-secondary:#bec6db; --text-muted:#9faac3; --accent:#c5afff;
+  --accent-hover:#ddccff; --border:#303548; --border-light:#434a63;
+  --header-height:62px; --toolbar-height:52px; --mint:#78e6cd;
+}
+body,button,input,select,textarea {font-family:system-ui,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--mint);outline-offset:-2px}
+.app-logo img {width:40px;display:block}
+.app-subtitle,.app-title .app-subtitle {display:none}
+.app-name {font:700 19px system-ui;letter-spacing:-.7px}
+.header-toolbar {flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.header-toolbar button,.tool-btn,#studio-nav button,.studio button {
+  font:500 13px system-ui;min-height:34px;border-radius:7px;white-space:nowrap;flex-shrink:0
+}
+#btn-save,.studio button.primary {background:var(--accent);color:#17132a;font-weight:650}
+#view-toolbar {overflow:auto;scrollbar-width:thin}
+#view-toolbar>* {flex-shrink:0}
+#view-toolbar .zoom-info {color:var(--text-secondary)!important}
+.tree-item {min-height:28px}
+.tree-section-hdr {min-height:34px;font-size:11px}
+#studio-nav {width:190px;background:var(--bg-toolbar);border-right:1px solid var(--border);padding:12px 9px;overflow:auto;flex-shrink:0}
+#studio-nav button {display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:var(--text-secondary);border:1px solid transparent;min-height:44px;padding:0 10px;bottom:0}
+#studio-nav button:hover,.studio button:hover {background:#292c40;border-color:#8574b3}
+#studio-nav button.active,.studio button.selected {background:#30274c;border-color:#9071e0;color:#e5daff}
+#studio-nav svg {width:18px;height:18px;flex-shrink:0;color:var(--accent)}
+#studio-nav small,.studio small {display:block;font:600 12px monospace;letter-spacing:1px;text-transform:uppercase;color:var(--accent)}
+#studio-nav small {padding:20px 10px 8px;font-size:10px}
+#studio-nav.compact {width:60px}
+#studio-nav.compact :is(span,small){display:none}
+#tab-bar {display:none}
+#main-content:has(#impact-view.active) #view-toolbar {order:2;border-top:1px solid var(--border)}
+@media(min-width:768px){
+ body.focus-mode :is(#model-explorer,#properties-panel,.panel-resizer){display:none}
+ #canvas-area {min-width:0}
+ #view-toolbar {height:auto;min-height:50px;flex-wrap:wrap;padding:7px;max-height:24vh}
+}
+.studio {position:fixed;inset:0;margin:auto;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-light);width:min(1160px,94vw);max-height:90dvh;border-radius:16px;padding:24px;box-shadow:0 24px 80px #0009;font:15px/1.5 system-ui}
+.studio::backdrop {background:#060812bc;backdrop-filter:blur(4px)}
+.studio h1 {font-size:26px;letter-spacing:-.7px;flex:1}
+.studio h2 {font-size:20px;margin:6px 0}
+.studio p {color:var(--text-secondary);margin:10px 0 16px;overflow-wrap:anywhere}
+.studio button,.studio input,.studio select {background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-light);padding:10px 14px;min-height:44px;white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%}
+.studio :is(input,select) {border-radius:8px;font-size:15px}
+.studio input {width:min(440px,100%)}
+.studio .row {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.studio .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.studio .cards button {padding:20px;background:linear-gradient(135deg,#211f36,#151a27 70%);font-size:17px}
+.studio .cards button:hover {border-color:var(--accent)}
+.studio .cards small {margin-bottom:12px}
+.studio .cards p {font-size:14px;margin-bottom:0}
+.studio .flow {display:grid;grid-template-columns:1fr 1.35fr 1.15fr;gap:14px}
+.studio section {background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}
+.studio section button {display:block;width:100%;margin-top:10px;font-size:15px}
+.studio section button small {margin-top:5px;color:var(--text-secondary);letter-spacing:0}
+.studio progress {width:100%;accent-color:var(--mint)}
+.studio .checked {border-color:var(--mint);color:var(--mint)}
+.studio.command {width:min(530px,95vw)}
+.command input,.command section button {width:100%}
+.command section {margin-top:12px;max-height:50vh;overflow:auto;padding:6px}
+@media(max-width:767px){
+ #main-content {flex-direction:column}
+ #studio-nav,#studio-nav.compact {width:100%;display:flex;overflow:auto;padding:4px;gap:4px}
+ #studio-nav button {width:auto}
+ #studio-nav small,#studio-nav button.desktop {display:none}
+ #studio-nav.compact span {display:inline}
+ #canvas-area {min-height:0}
+ .studio {padding:14px}
+ .studio .flow {grid-template-columns:1fr}
+ .studio .flow section:first-child {display:flex;overflow:auto;gap:8px}
+ .studio .flow section:first-child button {white-space:nowrap}
+ .app-title {gap:3px}
+ .app-logo img {width:28px}
+ .app-name {font-size:16px}
+}
+@media print {#studio-nav,.studio {display:none!important}}
+#studio-nav .tab {transition:none}
+#studio-nav button {padding-inline:8px;gap:8px}
+@media(min-width:768px) and (max-width:1099px){
+ :root {--panel-width:180px;--props-width:210px}
+ #studio-nav:not(.compact) {position:absolute;z-index:20;top:var(--header-height);bottom:24px}
+}
+.welcome {
+  position:absolute; inset:0; margin:auto; width:min(440px,92%); height:fit-content;
+  max-height:94%; overflow:auto; background:var(--bg-secondary); border:1px solid var(--border-light);
+  padding:clamp(16px,3vw,32px); border-radius:16px; box-shadow:0 12px 42px #0005;
+}
+.welcome small {color:var(--accent);font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}
+.welcome h1 {margin:8px 0;font-size:clamp(22px,2vw,30px);letter-spacing:-.7px}
+.welcome p {font:16px/1.5 system-ui;color:var(--text-secondary);margin:8px 0 18px}
+.welcome button {min-height:44px;font:500 14px system-ui;margin:4px 6px 4px 0;border-radius:8px;padding:8px 12px}
+.welcome button.primary {background:var(--accent);color:var(--bg-primary)}
+@media print {.welcome {display:none}}

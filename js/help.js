@@ -191,6 +191,9 @@ const HelpPanel = {
 <!-- 3 -->
 <h2 id="tut-quickstart">3. Quick Start</h2>
 
+<p>Use <kbd>Ctrl+K</kbd> or <kbd>Cmd+K</kbd> to search commands. On mobile, swipe across the navigation to see more modules.
+<b>Guided view</b> shows activities by phase. <b>Response mode</b> offers temporary practice checks or saved activity updates in <b>Project status</b>.
+Capture changes in <b>Impact View</b> with Snapshot and compare them in <b>Snapshots</b>.</p>
 <div class="tut-steps">
   <div class="tut-step">
     <div class="tut-step-num">1</div>
@@ -648,7 +651,7 @@ const HelpPanel = {
 
 <p>
   All example projects are in the <code>examples/</code> subfolder. Open any of them via
-  <kbd>Library</kbd> in the header toolbar (fetches the manifest and lets you click to load),
+  <kbd>Library</kbd> in the header or workspace navigation,
   or via <kbd>Open</kbd> if you have the files locally.
 </p>
 

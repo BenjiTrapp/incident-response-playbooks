@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RaccoonIR • Studio preview</title>
+  <link rel="stylesheet" href="../css/raccoon-ir.css">
+  <link rel="stylesheet" href="../css/studio.css">
+<script src="../js/offline-examples.js"></script>
+<script src="preview.js"></script>
+</head>
+<body data-preview="true">
+<div id="app">
+
+  <!-- ============================================================
+       HEADER  (logo + file operations toolbar)
+       ============================================================ -->
+  <div id="app-header">
+    <button id="btn-explorer-menu" class="mobile-burger" title="Model Explorer">☰</button>
+    <div class="app-title">
+      <span class="app-logo"><img src="../raccoon-ir-logo.png" alt=""></span>
+      <span class="app-name">RaccoonIR</span>
+      <span class="app-subtitle">// Purple Team Incident Response Playbook Planner</span>
+    </div>
+
+    <div class="header-toolbar">
+      <button id="btn-new"      title="New Project">New</button>
+      <button id="btn-open"     title="Open .raccoon-ir.json">Open</button>
+      <button id="btn-library"  title="Open example from the built-in library">Library</button>
+      <button id="btn-save"     title="Save project">Save</button>
+      <span class="sep-btn"></span>
+      <button id="btn-import" title="Import model-only file (.dependencymodel / .raccoon / .json)">Import</button>
+      <button id="btn-export" title="Export model only (no layout data)">Export Model</button>
+      <span class="sep-btn"></span>
+      <button id="btn-undo" title="Undo" disabled>Undo</button>
+      <button id="btn-redo" title="Redo" disabled>Redo</button>
+      <span class="sep-btn"></span>
+      <button id="btn-help" title="Help, Tutorial &amp; Metamodels">? Help</button>
+      <span class="sep-btn"></span>
+      <button id="btn-print" title="Print / Download as PDF" onclick="window.print()">Print PDF</button>
+      <span id="current-filename" class="current-filename-display" title="Current file" style="display:none"></span>
+    </div>
+
+    <button id="btn-props-menu"  class="mobile-burger" title="Properties">▤</button>
+    <button id="btn-actions-menu-toggle" class="mobile-burger" title="Actions">⋯</button>
+  </div>
+
+  <!-- ============================================================
+       TAB BAR
+       ============================================================ -->
+  <div id="tab-bar">
+    <button class="tab active" data-tab="dm">Dependency Models</button>
+    <button class="tab"        data-tab="pb">Playbooks</button>
+    <button class="tab"        data-tab="metrics">Metrics</button>
+    <button class="tab"        data-tab="symbiosis">SYMBIOSIS</button>
+    <button class="tab"        data-tab="impact">Impact View</button>
+    <button class="tab"        data-tab="mitre">MITRE View</button>
+  </div>
+
+  <!-- ============================================================
+       MAIN CONTENT  (three-pane layout)
+       ============================================================ -->
+  <div id="main-content">
+    <nav id="studio-nav" aria-label="Workspace"></nav>
+
+    <!-- ---- Left: Model Explorer ---- -->
+    <div id="model-explorer">
+      <div class="panel-header">
+        <span>Model Explorer</span>
+        <button class="panel-close" id="btn-explorer-close" title="Close">×</button>
+      </div>
+      <div id="explorer-content">
+        <!-- populated dynamically by app.js -->
+      </div>
+    </div>
+
+    <!-- ---- Resizer: Explorer | Canvas ---- -->
+    <div class="panel-resizer" id="resizer-left"></div>
+
+    <!-- ---- Centre: Canvas area ---- -->
+    <div id="canvas-area">
+
+      <!-- Context-sensitive view toolbar — populated by app.js on tab switch -->
+      <div id="view-toolbar"></div>
+
+      <!-- Stacked view panels; only the active one is visible -->
+      <div id="canvas-container">
+
+        <!-- DM VIEW -->
+        <div id="dm-view" class="view-panel active">
+          <svg id="dm-canvas">
+            <defs>
+              <!-- Grid pattern -->
+              <pattern id="dm-grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e1e2a" stroke-width="0.5"/>
+              </pattern>
+              <pattern id="dm-grid-large" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#dm-grid-small)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="4 3"/>
+              </pattern>
+              <!-- AND edge arrowhead (green) -->
+              <marker id="dm-arrow" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#2e7d32"/>
+              </marker>
+              <!-- OR edge arrowhead (orange) -->
+              <marker id="dm-arrow-or" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#e65100"/>
+              </marker>
+              <!-- UNCONTROLLABLE edge arrowhead (grey) -->
+              <marker id="dm-arrow-unc" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#546e7a"/>
+              </marker>
+            </defs>
+            <rect id="dm-grid-bg" width="100%" height="100%" fill="url(#dm-grid-large)"/>
+            <g id="dm-viewport"></g>
+          </svg>
+          <div class="zoom-controls">
+            <button class="zoom-btn" id="dm-zoom-in" title="Zoom In">+</button>
+            <button class="zoom-btn" id="dm-zoom-out" title="Zoom Out">&minus;</button>
+          </div>
+        </div>
+
+        <!-- PB VIEW -->
+        <div id="pb-view" class="view-panel">
+          <div id="pb-breadcrumb"></div>
+          <svg id="pb-canvas">
+            <defs>
+              <!-- Grid pattern -->
+              <pattern id="pb-grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e1e2a" stroke-width="0.5"/>
+              </pattern>
+              <pattern id="pb-grid-large" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#pb-grid-small)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="4 3"/>
+              </pattern>
+              <!-- Playbook connection arrowhead (purple) -->
+              <marker id="pb-arrow" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#a855f7"/>
+              </marker>
+              <!-- Temporary drag-connect line arrowhead -->
+              <marker id="pb-arrow-temp" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#95a5a6"/>
+              </marker>
+            </defs>
+            <rect id="pb-grid-bg" width="100%" height="100%" fill="url(#pb-grid-large)"/>
+            <g id="pb-viewport"></g>
+          </svg>
+          <div class="zoom-controls">
+            <button class="zoom-btn" id="pb-zoom-in" title="Zoom In">+</button>
+            <button class="zoom-btn" id="pb-zoom-out" title="Zoom Out">&minus;</button>
+          </div>
+        </div>
+
+        <!-- METRICS VIEW -->
+        <div id="metrics-view" class="view-panel">
+          <div id="metrics-content"></div>
+        </div>
+
+        <!-- SYMBIOSIS VIEW -->
+        <div id="symbiosis-view" class="view-panel">
+          <div id="symbiosis-content"></div>
+        </div>
+
+        <!-- IMPACT VIEW -->
+        <div id="impact-view" class="view-panel">
+          <svg id="impact-canvas">
+            <defs>
+              <!-- Grid pattern -->
+              <pattern id="impact-grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e1e2a" stroke-width="0.5"/>
+              </pattern>
+              <pattern id="impact-grid-large" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#impact-grid-small)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="4 3"/>
+              </pattern>
+              <marker id="impact-arrow" markerWidth="8" markerHeight="6"
+                      refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#c0392b"/>
+              </marker>
+            </defs>
+            <rect id="impact-grid-bg" width="100%" height="100%" fill="url(#impact-grid-large)"/>
+            <g id="impact-viewport"></g>
+          </svg>
+          <div class="zoom-controls">
+            <button class="zoom-btn" id="impact-zoom-in" title="Zoom In">+</button>
+            <button class="zoom-btn" id="impact-zoom-out" title="Zoom Out">&minus;</button>
+          </div>
+        </div>
+
+        <!-- MITRE VIEW -->
+        <div id="mitre-view" class="view-panel">
+          <div id="mitre-content" style="padding:16px;overflow-y:auto;height:100%"></div>
+        </div>
+
+      </div><!-- #canvas-container -->
+    </div><!-- #canvas-area -->
+
+    <!-- ---- Resizer: Canvas | Properties ---- -->
+    <div class="panel-resizer" id="resizer-right"></div>
+
+    <!-- ---- Right: Properties panel ---- -->
+    <div id="properties-panel">
+      <div class="sheet-handle" id="props-handle"><div class="sheet-handle-bar"></div></div>
+      <div class="panel-header">
+        <span>Properties</span>
+        <button class="panel-close" id="btn-props-close" title="Close">×</button>
+      </div>
+      <div id="properties-content">
+        <p class="no-selection">Select an element to view its properties.</p>
+      </div>
+    </div>
+
+  </div><!-- #main-content -->
+
+  <!-- ============================================================
+       STATUS BAR
+       ============================================================ -->
+  <div id="status-bar">
+    <span id="status-message">Ready</span>
+    <span id="status-coords">0, 0</span>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ============================================================
+     CONTEXT MENU  (shown/hidden via .hidden class)
+     ============================================================ -->
+<div id="context-menu" class="hidden">
+  <ul id="context-menu-items"></ul>
+</div>
+
+<!-- ============================================================
+     MOBILE  (overlay backdrop + actions dropdown)
+     ============================================================ -->
+<div id="mobile-overlay"></div>
+<div id="actions-menu">
+  <div class="am-item" data-trigger="btn-new">New</div>
+  <div class="am-item" data-trigger="btn-open">Open</div>
+  <div class="am-item" data-trigger="btn-library">Library</div>
+  <div class="am-item" data-trigger="btn-save">Save</div>
+  <div class="am-sep"></div>
+  <div class="am-item" data-trigger="btn-import">Import</div>
+  <div class="am-item" data-trigger="btn-export">Export Model</div>
+  <div class="am-sep"></div>
+  <div class="am-item" id="am-undo" data-trigger="btn-undo">Undo</div>
+  <div class="am-item" id="am-redo" data-trigger="btn-redo">Redo</div>
+  <div class="am-sep"></div>
+  <div class="am-item" data-trigger="btn-help">? Help</div>
+  <div class="am-item" data-trigger="btn-print">Print PDF</div>
+</div>
+
+<!-- ============================================================
+     MODAL  (shown/hidden via .hidden class)
+     ============================================================ -->
+<div id="modal-overlay" class="hidden">
+  <div id="modal-dialog">
+    <div id="modal-header">Dialog</div>
+    <div id="modal-body"></div>
+    <div id="modal-footer">
+      <button id="modal-cancel">Cancel</button>
+      <button id="modal-ok" class="primary">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     HIDDEN FILE INPUT  (triggered programmatically)
+     ============================================================ -->
+<input type="file" id="file-input"
+       accept=".json,.raccoon,.dependencymodel"
+       style="display:none">
+
+<!-- ============================================================
+     PRINT-ONLY CONTENT  (visible only in @media print)
+     ============================================================ -->
+<div id="print-overview">
+
+  <div class="print-cover">
+    <div class="print-logo">🦝</div>
+    <h1>RaccoonIR</h1>
+    <h2>Purple Team Incident Response Playbook</h2>
+    <p class="print-subtitle">Comprehensive Playbook Overview &amp; Simulation Report</p>
+    <p class="print-date" id="print-date"></p>
+  </div>
+
+  <div class="print-section print-intro">
+    <h2>How This Playbook Works</h2>
+    <p>RaccoonIR is a structured incident response playbook planner that connects <strong>system dependency models</strong>
+       (what can go wrong) with <strong>response activities</strong> (what we do about it). The core workflow is:</p>
+    <ol>
+      <li><strong>Model the System</strong> — Define operational goals as Dependency Model trees, where each goal
+          depends on sub-goals connected by AND/OR/UNCONTROLLABLE gates with probability values.</li>
+      <li><strong>Design the Playbook</strong> — Create hierarchical response activities with roles, objectives,
+          action types, data flows (artifacts), and MITRE ATT&amp;CK/D3FEND mappings.</li>
+      <li><strong>Link Activities to Goals</strong> — Connect playbook activities to dependency model paragons via
+          ActivityImpacts, specifying how each response action changes the probability of an operational outcome.</li>
+      <li><strong>Simulate &amp; Analyse</strong> — Use the Impact View to run what-if simulations, stepping through
+          activities to see how cumulative response actions shift system probabilities and the Change in Operations (CiO) metric.</li>
+    </ol>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 1: Dependency Models</h2>
+    <p>The dependency model represents the system's operational goal structure as a directed acyclic graph (DAG).
+       Each node (paragon) has a type — AND (all children must succeed), OR (any child suffices), or
+       UNCONTROLLABLE (external factor with fixed probability). Probabilities propagate from leaves to root,
+       giving a quantitative view of operational risk.</p>
+    <div id="print-dm-container">
+      <!-- Filled dynamically: one sub-section per DM -->
+    </div>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 2: Playbooks</h2>
+    <p>Playbooks define the incident response process as hierarchical activity diagrams. Each activity
+       (PlaybookProcess) specifies objectives (Detect, Contain, Eradicate, Recover), action types
+       (Technical, Administrative, Physical), responsible roles, and data flows via artifacts.
+       Activities can be nested into sub-processes for complex multi-stage responses.</p>
+    <div id="print-pb-container">
+      <!-- Filled dynamically: one sub-section per playbook -->
+    </div>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 3: Impact View — Cross-Model Simulation</h2>
+    <p>The Impact View is the central analysis tool. It shows playbook activities (left) and the dependency
+       model (right) side-by-side, connected by ActivityImpact arrows. Three simulation modes are available:</p>
+    <ul>
+      <li><strong>Preview</strong> — Click any activity to instantly see its isolated effect on system probabilities.</li>
+      <li><strong>Execute</strong> — Toggle activities as "executed" to see cumulative impact build up.</li>
+      <li><strong>Step</strong> — Walk through activities in sequence, watching probabilities shift step by step.</li>
+    </ul>
+    <p>This view answers the key question: <em>"If we execute these response actions, how does our operational posture change?"</em></p>
+    <div id="print-impact-container">
+      <!-- Filled dynamically: one sub-section per DM+playbook pair -->
+    </div>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 4: Metrics</h2>
+    <p>The Metrics tab presents computed values for every paragon in the dependency model:</p>
+    <ul>
+      <li><strong>Probability (P)</strong> — Current likelihood the paragon's condition holds (propagated through AND/OR gates).</li>
+      <li><strong>Change in Operations (CiO)</strong> — The difference in probability before vs. after applying activity impacts.
+          Positive CiO means the response improves the situation; negative means degradation.</li>
+      <li><strong>Critical Threshold</strong> — A user-defined boundary below which an alert fires, highlighting paragons at risk.</li>
+    </ul>
+    <div class="print-view-placeholder" id="print-metrics-placeholder">
+      <p><em>[Metrics Report — see interactive view]</em></p>
+    </div>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 5: SYMBIOSIS</h2>
+    <p>The SYMBIOSIS module maps business objectives to security measurement goals, security metrics,
+       and base measurements — creating a traceable chain from strategic intent to measurable security KPIs.
+       This ensures the playbook's response activities are aligned with organisational goals.</p>
+    <div class="print-view-placeholder" id="print-symbiosis-placeholder">
+      <p><em>[SYMBIOSIS Alignment — see interactive view]</em></p>
+    </div>
+  </div>
+
+  <div class="print-section">
+    <h2>Section 6: MITRE ATT&amp;CK / D3FEND Mapping</h2>
+    <p>Each playbook activity can be tagged with MITRE ATT&amp;CK techniques (adversary actions being countered)
+       and MITRE D3FEND countermeasures (defensive techniques being applied). The MITRE View aggregates
+       these mappings to show full technique coverage across the playbook, identifying gaps in detection
+       and response capability.</p>
+    <div class="print-view-placeholder" id="print-mitre-placeholder">
+      <p><em>[MITRE ATT&amp;CK/D3FEND Coverage — see interactive view]</em></p>
+    </div>
+  </div>
+
+  <div class="print-section print-summary">
+    <h2>Data Flow Summary</h2>
+    <pre>
+┌─────────────────────┐        ActivityImpact        ┌──────────────────────┐
+│   PLAYBOOK          │─────────────────────────────▶│  DEPENDENCY MODEL    │
+│   (Response Actions)│    "Activity X changes       │  (System Goals)      │
+│                     │     Paragon Y's probability  │                      │
+│  • Activities       │     from 40% → 85%"         │  • AND/OR/UNC gates  │
+│  • Data Flows       │                              │  • Probabilities     │
+│  • Roles & Actors   │                              │  • Critical Thresholds│
+└─────────────────────┘                              └──────────────────────┘
+         │                                                      │
+         ▼                                                      ▼
+┌─────────────────────┐                              ┌──────────────────────┐
+│  MITRE ATT&amp;CK/D3FEND│                              │  METRICS ENGINE      │
+│  (Technique Mapping)│                              │  P, CiO, Thresholds │
+└─────────────────────┘                              └──────────────────────┘
+         │                                                      │
+         └──────────────────────┬───────────────────────────────┘
+                                ▼
+                   ┌────────────────────────┐
+                   │  SYMBIOSIS             │
+                   │  (Business Alignment)  │
+                   └────────────────────────┘
+    </pre>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     SCRIPTS  (load order: models → metrics → storage → editors → app)
+     ============================================================ -->
+<script src="../js/models.js"></script>
+<script src="../js/metrics.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/dm-editor.js"></script>
+<script src="../js/pb-editor.js"></script>
+<script src="../js/impact-view.js"></script>
+<script src="../js/metamodel-data.js"></script>
+<script src="../js/help.js"></script>
+<script src="../js/studio.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/mobile-touch.js"></script>
+<script>
+// Print PDF: populate date and clone ALL views into print placeholders
+(function() {
+  var dateEl = document.getElementById('print-date');
+  if (dateEl) dateEl.textContent = 'Generated: ' + new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+
+  function cloneSvgForPrint(svgEl) {
+    // Compute bounding box of content before cloning
+    var viewport = svgEl.querySelector('g[id$="-viewport"]');
+    var bbox = null;
+    if (viewport) {
+      try { bbox = viewport.getBBox(); } catch(e) {}
+    }
+
+    var clone = svgEl.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.style.background = '#fff';
+
+    // Remove grid backgrounds
+    var grids = clone.querySelectorAll('rect[fill*="url"]');
+    grids.forEach(function(r) { r.setAttribute('fill', '#fff'); });
+
+    // Set viewBox to fit content and reset the viewport transform
+    if (bbox && bbox.width > 0 && bbox.height > 0) {
+      var pad = 30;
+      var vx = bbox.x - pad;
+      var vy = bbox.y - pad;
+      var vw = bbox.width + pad * 2;
+      var vh = bbox.height + pad * 2;
+      clone.setAttribute('viewBox', vx + ' ' + vy + ' ' + vw + ' ' + vh);
+      clone.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      // Remove transform on viewport so viewBox governs layout
+      var cloneViewport = clone.querySelector('g[id$="-viewport"]');
+      if (cloneViewport) cloneViewport.removeAttribute('transform');
+    }
+
+    clone.style.width = '100%';
+    clone.style.height = 'auto';
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+
+    // Wrap in landscape container
+    var wrapper = document.createElement('div');
+    wrapper.className = 'print-landscape';
+    wrapper.appendChild(clone);
+    return wrapper;
+  }
+
+  function makeSubHeading(text) {
+    var h = document.createElement('h3');
+    h.style.cssText = 'margin:18px 0 6px;color:#1a237e;font-size:14px;';
+    h.textContent = text;
+    return h;
+  }
+
+  /**
+   * Build a detailed textual breakdown of a playbook process tree.
+   * Renders each activity with objectives, action type, roles, notes, artifacts, and sub-activities.
+   */
+  function buildPlaybookDetails(procId, project, depth) {
+    depth = depth || 0;
+    var proc = project.model.processes[procId];
+    if (!proc) return null;
+
+    var container = document.createElement('div');
+    container.style.cssText = 'margin-left:' + (depth * 20) + 'px; margin-bottom:12px; padding:8px 12px; border-left:3px solid ' + (depth === 0 ? '#a855f7' : '#ccc') + '; background:' + (depth % 2 === 0 ? '#fafafa' : '#fff') + ';';
+
+    // Activity name
+    var title = document.createElement('h4');
+    title.style.cssText = 'margin:0 0 4px; font-size:12pt; color:#1a237e;';
+    title.textContent = proc.name || '(unnamed)';
+    container.appendChild(title);
+
+    // Meta info line
+    var meta = [];
+    if (proc.objectives && proc.objectives.length > 0) {
+      meta.push('Objectives: ' + proc.objectives.join(', '));
+    }
+    if (proc.actionType) {
+      meta.push('Action Type: ' + proc.actionType);
+    }
+    if (proc.associatedRoleIds && proc.associatedRoleIds.length > 0) {
+      var roleNames = proc.associatedRoleIds.map(function(rid) {
+        var role = project.model.roles[rid];
+        return role ? role.name : rid;
+      });
+      meta.push('Roles: ' + roleNames.join(', '));
+    }
+    if (meta.length > 0) {
+      var metaEl = document.createElement('p');
+      metaEl.style.cssText = 'margin:0 0 4px; font-size:9pt; color:#555;';
+      metaEl.textContent = meta.join(' | ');
+      container.appendChild(metaEl);
+    }
+
+    // Notes
+    if (proc.notes && proc.notes.trim()) {
+      var notes = document.createElement('p');
+      notes.style.cssText = 'margin:0 0 4px; font-size:10pt; color:#333;';
+      notes.textContent = proc.notes;
+      container.appendChild(notes);
+    }
+
+    // Artifacts consumed
+    if (proc.artifactInStateUsedIds && proc.artifactInStateUsedIds.length > 0) {
+      var inputs = proc.artifactInStateUsedIds.map(function(instId) {
+        var inst = project.model.artifactStateInstances[instId];
+        if (!inst) return null;
+        var state = project.model.artifactStates[inst.artifactStateId];
+        return state ? (state.artifactName + ' [' + state.name + ']') : instId;
+      }).filter(Boolean);
+      if (inputs.length > 0) {
+        var inEl = document.createElement('p');
+        inEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
+        inEl.innerHTML = '<strong>Inputs:</strong> ' + inputs.join(', ');
+        container.appendChild(inEl);
+      }
+    }
+
+    // Artifacts produced
+    if (proc.resultArtifactInStateIds && proc.resultArtifactInStateIds.length > 0) {
+      var outputs = proc.resultArtifactInStateIds.map(function(instId) {
+        var inst = project.model.artifactStateInstances[instId];
+        if (!inst) return null;
+        var state = project.model.artifactStates[inst.artifactStateId];
+        return state ? (state.artifactName + ' [' + state.name + ']') : instId;
+      }).filter(Boolean);
+      if (outputs.length > 0) {
+        var outEl = document.createElement('p');
+        outEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
+        outEl.innerHTML = '<strong>Outputs:</strong> ' + outputs.join(', ');
+        container.appendChild(outEl);
+      }
+    }
+
+    // MITRE ATT&CK
+    if (proc.mitreTechniques && proc.mitreTechniques.length > 0) {
+      var mitreEl = document.createElement('p');
+      mitreEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
+      mitreEl.innerHTML = '<strong>ATT&CK:</strong> ' + proc.mitreTechniques.map(function(t) { return t.techniqueName || t.techniqueId; }).join(', ');
+      container.appendChild(mitreEl);
+    }
+
+    // MITRE D3FEND
+    if (proc.mitreDefend && proc.mitreDefend.length > 0) {
+      var defendEl = document.createElement('p');
+      defendEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
+      defendEl.innerHTML = '<strong>D3FEND:</strong> ' + proc.mitreDefend.map(function(t) { return t.techniqueName || t.techniqueId; }).join(', ');
+      container.appendChild(defendEl);
+    }
+
+    // Recurse into sub-processes
+    if (proc.subProcessIds && proc.subProcessIds.length > 0) {
+      proc.subProcessIds.forEach(function(childId) {
+        var childEl = buildPlaybookDetails(childId, project, depth + 1);
+        if (childEl) container.appendChild(childEl);
+      });
+    }
+
+    return container;
+  }
+
+  window.addEventListener('beforeprint', function() {
+    // Update date
+    var d = document.getElementById('print-date');
+    if (d) d.textContent = 'Generated: ' + new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+
+    // Get app reference
+    var app = window.app;
+    if (!app || !app.project) return;
+
+    var project = app.project;
+    var dmEditor = app.dmEditor;
+    var pbEditor = app.pbEditor;
+    var impactView = app.impactView;
+
+    // Save current state to restore later
+    var savedDM = dmEditor.dm;
+    var savedDMView = dmEditor.view;
+    var savedPBId = pbEditor.currentProcessId;
+    var savedIVDM = impactView.selectedDMId;
+    var savedIVProc = impactView.selectedRootProcessId;
+
+    // --- Section 1: All Dependency Models ---
+    var dmContainer = document.getElementById('print-dm-container');
+    if (dmContainer) {
+      dmContainer.innerHTML = '';
+      var dms = Object.values(project.model.dependencyModels);
+      if (dms.length === 0) {
+        dmContainer.innerHTML = '<p><em>No dependency models defined.</em></p>';
+      }
+      dms.forEach(function(dm) {
+        // Ensure view exists
+        if (!project.representation.dmViews[dm.id]) {
+          project.representation.dmViews[dm.id] = createDMView();
+        }
+        var view = project.representation.dmViews[dm.id];
+
+        // Temporarily render this DM (reset zoom/pan to fit)
+        var origZoom = view.zoom, origPanX = view.panX, origPanY = view.panY;
+        view.zoom = 1; view.panX = 0; view.panY = 0;
+        dmEditor.setDM(dm, view);
+
+        // Auto-fit: compute bounding box of all nodes
+        if (view.nodePositions && Object.keys(view.nodePositions).length > 0) {
+          var positions = Object.values(view.nodePositions);
+          var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          positions.forEach(function(p) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          });
+          var contentW = (maxX - minX) + 220;
+          var contentH = (maxY - minY) + 100;
+          var svgRect = dmEditor.svg.getBoundingClientRect();
+          var svgW = svgRect.width || 800;
+          var svgH = svgRect.height || 500;
+          var fitZoom = Math.min(svgW / contentW, svgH / contentH, 1.5);
+          fitZoom = Math.max(0.3, Math.min(fitZoom, 1.5));
+          view.zoom = fitZoom;
+          view.panX = -minX + 20;
+          view.panY = -minY + 20;
+          dmEditor.zoom = fitZoom;
+          dmEditor.panX = view.panX;
+          dmEditor.panY = view.panY;
+          dmEditor.render();
+        }
+
+        // Clone the SVG
+        var svgClone = cloneSvgForPrint(dmEditor.svg);
+        svgClone.insertBefore(makeSubHeading(dm.name || dm.id), svgClone.firstChild);
+        dmContainer.appendChild(svgClone);
+
+        // Restore view state
+        view.zoom = origZoom; view.panX = origPanX; view.panY = origPanY;
+      });
+    }
+
+    // --- Section 2: All Playbooks (root processes) ---
+    var pbContainer = document.getElementById('print-pb-container');
+    if (pbContainer) {
+      pbContainer.innerHTML = '';
+      var rootProcIds = [];
+      Object.values(project.model.organisations || {}).forEach(function(org) {
+        (org.rootProcessIds || []).forEach(function(pid) {
+          if (rootProcIds.indexOf(pid) === -1) rootProcIds.push(pid);
+        });
+      });
+      if (rootProcIds.length === 0) {
+        pbContainer.innerHTML = '<p><em>No playbooks defined.</em></p>';
+      }
+      rootProcIds.forEach(function(procId) {
+        var proc = project.model.processes[procId];
+        if (!proc) return;
+
+        // Render this playbook
+        pbEditor.setProcess(procId);
+
+        // Auto-fit for playbook
+        var pbView = project.representation.pbViews[procId];
+        if (pbView && pbView.nodePositions && Object.keys(pbView.nodePositions).length > 0) {
+          var positions = Object.values(pbView.nodePositions);
+          var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          positions.forEach(function(p) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          });
+          var contentW = (maxX - minX) + 220;
+          var contentH = (maxY - minY) + 100;
+          var svgRect = pbEditor.svg.getBoundingClientRect();
+          var svgW = svgRect.width || 800;
+          var svgH = svgRect.height || 500;
+          var fitZoom = Math.min(svgW / contentW, svgH / contentH, 1.5);
+          fitZoom = Math.max(0.3, Math.min(fitZoom, 1.5));
+          pbEditor.zoom = fitZoom;
+          pbEditor.panX = -minX + 20;
+          pbEditor.panY = -minY + 20;
+          pbEditor.render();
+        }
+
+        // Clone the SVG
+        var svgClone = cloneSvgForPrint(pbEditor.svg);
+        svgClone.insertBefore(makeSubHeading(proc.name || procId), svgClone.firstChild);
+        pbContainer.appendChild(svgClone);
+
+        // Add detailed activity breakdown
+        var details = buildPlaybookDetails(procId, project, 0);
+        if (details) {
+          var detailsWrapper = document.createElement('div');
+          detailsWrapper.style.cssText = 'page-break-before:always; margin-bottom:24px;';
+          var detailsHeading = document.createElement('h3');
+          detailsHeading.style.cssText = 'margin:0 0 12px;color:#1a237e;font-size:13pt;border-bottom:1px solid #a855f7;padding-bottom:4px;';
+          detailsHeading.textContent = (proc.name || procId) + ' — Activity Details';
+          detailsWrapper.appendChild(detailsHeading);
+          detailsWrapper.appendChild(details);
+          pbContainer.appendChild(detailsWrapper);
+        }
+      });
+    }
+
+    // --- Section 3: Impact View for each DM+Playbook combination ---
+    var impactContainer = document.getElementById('print-impact-container');
+    if (impactContainer) {
+      impactContainer.innerHTML = '';
+      var dms = Object.values(project.model.dependencyModels);
+      var rootProcIds = [];
+      Object.values(project.model.organisations || {}).forEach(function(org) {
+        (org.rootProcessIds || []).forEach(function(pid) {
+          if (rootProcIds.indexOf(pid) === -1) rootProcIds.push(pid);
+        });
+      });
+      if (dms.length === 0 || rootProcIds.length === 0) {
+        impactContainer.innerHTML = '<p><em>No impact view available (requires both a DM and a playbook).</em></p>';
+      } else {
+        dms.forEach(function(dm) {
+          rootProcIds.forEach(function(procId) {
+            var proc = project.model.processes[procId];
+            if (!proc) return;
+            impactView.selectedDMId = dm.id;
+            impactView.selectedRootProcessId = procId;
+            impactView.render();
+            var svgClone = cloneSvgForPrint(impactView.svg);
+            var label = (proc.name || procId) + ' \u2194 ' + (dm.name || dm.id);
+            svgClone.insertBefore(makeSubHeading(label), svgClone.firstChild);
+            impactContainer.appendChild(svgClone);
+          });
+        });
+      }
+    }
+
+    // --- Section 4-6: Clone DOM content (metrics, symbiosis, MITRE) ---
+    // First ensure they are rendered
+    if (app._renderMetrics) app._renderMetrics();
+    if (app._renderSymbiosis) app._renderSymbiosis();
+    if (app._renderMitreView) app._renderMitreView();
+
+    var pairs = [
+      ['metrics-content', 'print-metrics-placeholder'],
+      ['symbiosis-content', 'print-symbiosis-placeholder'],
+      ['mitre-content', 'print-mitre-placeholder']
+    ];
+    pairs.forEach(function(p) {
+      var src = document.getElementById(p[0]);
+      var dst = document.getElementById(p[1]);
+      if (src && dst && src.innerHTML.trim()) {
+        dst.innerHTML = src.innerHTML;
+        dst.style.textAlign = 'left';
+        dst.style.background = '#fff';
+        dst.style.border = 'none';
+      }
+    });
+
+    // --- Restore original state ---
+    dmEditor.setDM(savedDM, savedDMView || {});
+    if (savedPBId) pbEditor.setProcess(savedPBId);
+    impactView.selectedDMId = savedIVDM;
+    impactView.selectedRootProcessId = savedIVProc;
+    impactView.render();
+  });
+})();
+</script>
+
+<script>
+/* =====================================================================
+   MOBILE — explorer drawer + properties bottom-sheet + actions menu
+   Adapted from PurpleSkjaldborg's smartphone layout.
+   ===================================================================== */
+(function () {
+  var isMob = function () { return window.innerWidth <= 767; };
+  var overlay     = document.getElementById('mobile-overlay');
+  var explorer    = document.getElementById('model-explorer');
+  var props       = document.getElementById('properties-panel');
+  var actionsMenu = document.getElementById('actions-menu');
+  if (!overlay || !explorer || !props || !actionsMenu) return;
+
+  function syncOverlay() {
+    if (explorer.classList.contains('mob-open')) overlay.classList.add('show');
+    else overlay.classList.remove('show');
+  }
+  function openExplorer()  { explorer.classList.add('mob-open'); overlay.classList.add('show'); closeActions(); }
+  function closeExplorer() { explorer.classList.remove('mob-open'); syncOverlay(); }
+  function openProps()     { if (isMob()) props.classList.add('mob-open'); }
+  function closeProps()    { props.classList.remove('mob-open'); }
+  function closeActions()  { actionsMenu.classList.remove('show'); }
+
+  document.getElementById('btn-explorer-menu').addEventListener('click', function (e) { e.stopPropagation(); openExplorer(); });
+  document.getElementById('btn-explorer-close').addEventListener('click', closeExplorer);
+  document.getElementById('btn-props-menu').addEventListener('click', function (e) { e.stopPropagation(); openProps(); });
+  document.getElementById('btn-props-close').addEventListener('click', closeProps);
+  document.getElementById('btn-actions-menu-toggle').addEventListener('click', function (e) { e.stopPropagation(); actionsMenu.classList.toggle('show'); });
+
+  // Tap the dimmed backdrop or anywhere else → dismiss open chrome
+  overlay.addEventListener('click', function () { closeExplorer(); closeActions(); });
+  document.addEventListener('click', closeActions);
+
+  // Actions menu items proxy-click the (hidden) header toolbar buttons
+  actionsMenu.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var item = e.target.closest('.am-item');
+    if (!item) return;
+    var target = document.getElementById(item.dataset.trigger);
+    if (target) target.click();
+    closeActions();
+  });
+
+  // Mirror Undo/Redo disabled state into the actions menu
+  var amUndo = document.getElementById('am-undo');
+  var amRedo = document.getElementById('am-redo');
+  var btnUndo = document.getElementById('btn-undo');
+  var btnRedo = document.getElementById('btn-redo');
+  if (amUndo && amRedo && btnUndo && btnRedo) {
+    var sync = function () {
+      amUndo.classList.toggle('disabled', btnUndo.disabled);
+      amRedo.classList.toggle('disabled', btnRedo.disabled);
+    };
+    var obs = new MutationObserver(sync);
+    obs.observe(btnUndo, { attributes: true, attributeFilter: ['disabled'] });
+    obs.observe(btnRedo, { attributes: true, attributeFilter: ['disabled'] });
+    sync();
+  }
+
+  // Tapping a tree item closes the explorer drawer
+  var explorerContent = document.getElementById('explorer-content');
+  if (explorerContent) {
+    explorerContent.addEventListener('click', function (e) {
+      if (isMob() && e.target.closest('.tree-item')) closeExplorer();
+    });
+  }
+
+  // Auto-open the properties sheet on mobile when an element gets selected
+  var propsContent = document.getElementById('properties-content');
+  if (propsContent) {
+    var pObs = new MutationObserver(function () {
+      if (!isMob()) return;
+      if (!propsContent.querySelector('.no-selection') && propsContent.children.length > 0) openProps();
+    });
+    pObs.observe(propsContent, { childList: true });
+  }
+
+  // Drag the handle down (or tap it) to dismiss the properties sheet
+  var handle = document.getElementById('props-handle');
+  if (handle) {
+    var startY = null;
+    handle.addEventListener('pointerdown', function (e) { startY = e.clientY; });
+    handle.addEventListener('pointermove', function (e) { if (startY !== null && e.clientY - startY > 48) { closeProps(); startY = null; } });
+    handle.addEventListener('pointerup',   function (e) { if (startY !== null && e.clientY - startY < 10) closeProps(); startY = null; });
+  }
+
+  // Clean up drawer state when growing back to desktop width
+  window.addEventListener('resize', function () {
+    if (!isMob()) {
+      explorer.classList.remove('mob-open');
+      props.classList.remove('mob-open');
+      overlay.classList.remove('show');
+      closeActions();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

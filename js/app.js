@@ -32,6 +32,7 @@ class RaccoonIRApp {
     this._initPanelResize();
     this._bindUI();
     this._initZoomButtons();
+    this.studio = initStudio(this);
 
     // Restore last session from localStorage if available
     const saved = localStorage.getItem('raccoon-ir-autosave');
@@ -109,8 +110,7 @@ class RaccoonIRApp {
     const helpBtn = document.getElementById('btn-help');
     if (helpBtn) helpBtn.addEventListener('click', () => HelpPanel.open('tutorial'));
 
-    const libraryBtn = document.getElementById('btn-library');
-    if (libraryBtn) libraryBtn.addEventListener('click', () => this._openLibrary());
+    document.getElementById('btn-library').addEventListener('click', () => this.studio.library());
 
     // File input
     this.els['file-input'].addEventListener('change', e => this._onFileSelected(e));
@@ -166,8 +166,10 @@ class RaccoonIRApp {
 
   _switchTab(tab) {
     this.activeTab = tab;
+    this.studio.updateLayout(tab);
     document.querySelectorAll('.tab').forEach(t => {
       t.classList.toggle('active', t.dataset.tab === tab);
+      t.setAttribute('aria-pressed', String(t.dataset.tab === tab));
     });
     document.querySelectorAll('.view-panel').forEach(p => {
       p.classList.toggle('active', p.id === tab + '-view');
@@ -298,6 +300,7 @@ class RaccoonIRApp {
   /* ---- Model Explorer ---- */
 
   _renderExplorer() {
+    this.studio.updateLayout(this.activeTab);
     const el = this.els['explorer-content'];
     el.innerHTML = '';
 
@@ -3397,6 +3400,7 @@ class RaccoonIRApp {
 
   _newProject() {
     if (this.isDirty && !confirm('Discard unsaved changes?')) return;
+    clearTimeout(this._autoSaveTimer);
     localStorage.removeItem('raccoon-ir-autosave');
     this.project = createProject('New Project');
     this._currentFilename = null;
@@ -3500,13 +3504,8 @@ class RaccoonIRApp {
       // Undo/redo: keep current tab, just refresh its content
       const firstDM = Object.values(this.project.model.dependencyModels)[0];
       if (firstDM) this._selectDM(firstDM.id);
-      const firstProc = Registry.rootProcesses(this.project)[0];
-      if (firstProc && !firstDM) this._selectRootProcess(firstProc.id);
-      // Refresh whatever tab is currently active
-      if (this.activeTab === 'metrics')  this._renderMetrics();
-      else if (this.activeTab === 'symbiosis') this._renderSymbiosis();
-      else if (this.activeTab === 'impact') this._renderImpactView();
-      else this._renderViewToolbar();
+      this._switchTab(this.activeTab);
+      this._markDirty();
       return;
     }
 
@@ -3576,7 +3575,7 @@ class RaccoonIRApp {
     this.setStatus('Exported model (without representation data).');
   }
 
-  /* ---- Example Library ---- */
+  /* ---- Impact calculation ---- */
 
   /**
    * Build an ActivityImpact override map for CiO computation.
@@ -3598,80 +3597,6 @@ class RaccoonIRApp {
       for (const proc of Registry.rootProcesses(this.project)) collect(proc.id);
     }
     return overrides;
-  }
-
-  async _openLibrary() {
-    this.setStatus('Loading example library...');
-    let manifest;
-    try {
-      const resp = await fetch('examples/manifest.json');
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      manifest = await resp.json();
-    } catch (e) {
-      alert(
-        'Could not load the example library.\n\n' +
-        'The app must be served from a web server (not opened as a local file:// URL).\n\n' +
-        'Detail: ' + e.message
-      );
-      this.setStatus('Library unavailable.');
-      return;
-    }
-
-    let html = '<p style="font-size:12px;color:#8899b0;margin-bottom:10px">Click an example to open it. Unsaved changes will be lost.</p>';
-    html += '<div id="library-list" style="display:flex;flex-direction:column;gap:6px;">';
-    for (const item of manifest) {
-      html += `<div class="library-item" data-file="${this._esc(item.filename)}"
-        style="cursor:pointer;padding:9px 12px;border-radius:4px;background:#1a2035;border:1px solid var(--border);transition:border-color .15s">
-        <div style="font-weight:600;font-size:13px;color:#e0e8ff;margin-bottom:2px">${this._esc(item.name)}</div>
-        <div style="font-size:11px;color:#8899b0;">${this._esc(item.description)}</div>
-        <div style="font-size:10px;color:#a855f7;margin-top:3px">${this._esc(item.filename)}</div>
-      </div>`;
-    }
-    html += '</div>';
-
-    this.els['modal-header'].textContent = 'Example Library';
-    this.els['modal-body'].innerHTML = html;
-    this.els['modal-ok'].style.display = 'none';
-    this.els['modal-cancel'].textContent = 'Close';
-    this.els['modal-overlay'].classList.remove('hidden');
-    this._modalOKHandler = null;
-
-    // Hover styles and click handlers
-    this.els['modal-body'].querySelectorAll('.library-item').forEach(item => {
-      item.addEventListener('mouseenter', () => { item.style.borderColor = '#a855f7'; });
-      item.addEventListener('mouseleave', () => { item.style.borderColor = 'var(--border)'; });
-      item.addEventListener('click', () => {
-        this._restoreModalDefaults();
-        this._closeModal();
-        this._loadExampleFile(item.dataset.file);
-      });
-    });
-
-    this.els['modal-cancel'].onclick = () => {
-      this._restoreModalDefaults();
-      this._closeModal();
-    };
-  }
-
-  _restoreModalDefaults() {
-    this.els['modal-ok'].style.display = '';
-    this.els['modal-cancel'].textContent = 'Cancel';
-  }
-
-  async _loadExampleFile(filename) {
-    this.setStatus(`Loading ${filename}...`);
-    try {
-      const resp = await fetch(`examples/${filename}`);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const text = await resp.text();
-      this.project = Storage.deserialize(text);
-      this._currentFilename = filename.replace(/\.raccoon-ir\.json$/i, '').replace(/\.json$/i, '');
-      this._updateFilenameDisplay();
-      this._loadProject();
-      this.setStatus(`Loaded: ${this.project.name}`);
-    } catch (e) {
-      alert('Could not load example file: ' + e.message);
-    }
   }
 
   /* ---- Undo / Redo ---- */

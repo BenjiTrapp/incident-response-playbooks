@@ -33,7 +33,7 @@ A browser-based modelling tool for designing, analysing, and executing **operati
 ### Additional
 - **Cross-DM References** — link paragons across multiple dependency models
 - **SYMBIOSIS Module** — GQM-based security measurement framework
-- **Example Library** — 13 real-world IR playbooks mapped to ATT&CK + D3FEND
+- **Example Library** — 14 real-world IR playbooks mapped to ATT&CK + D3FEND
 
 ---
 
@@ -47,11 +47,23 @@ python -m http.server 8080
 
 Or deploy directly to **GitHub Pages** — no build step required.
 
+[Workspace preview](mockups/impact.png) · [Guided view](mockups/guide.png) · [Mobile response mode](mockups/run.png)
+
 ### First Steps
 
 1. Click **Library** in the toolbar to load an example playbook
-2. Switch between tabs: **Dependency Models**, **Playbooks**, **Impact View**, **MITRE View**
-3. Select any paragon or activity to see its properties, metrics, and MITRE mappings
+2. Explore **Impact View** and use **Step** to simulate how activities affect dependencies.
+3. Choose **Playbooks** or **Dependency Models** to edit the diagrams. Select a node to inspect its properties.
+4. Use **Metrics**, **SYMBIOSIS** and **MITRE View** to review the model.
+
+### Workspace
+
+- **Ctrl+K** or **Cmd+K** opens the command search. On mobile, scroll the navigation horizontally.
+- **Toggle panels** hides the explorer and inspector on desktop. **Navigation** collapses the sidebar.
+- **Guided view** groups tasks by phase with roles, inputs and outputs.
+- **Response mode** starts in Practice. Checks reset when reloading, changing projects, undoing or redoing. Choose **Project status** to update activity states in the model and include them in saves and snapshots. Neither mode executes external actions.
+- **Snapshots** compares probabilities and activity statuses between saved states or against the current model. Capture a simulation before comparing it.
+- Opening `index.html` directly uses the offline catalog. Run `python3 mockups/build.py` after changing the example JSON files or HTML shell to refresh the offline catalog and isolated preview. HTTP deployments read the example JSON files directly.
 
 ---
 
@@ -72,6 +84,7 @@ Or deploy directly to **GitHub Pages** — no build step required.
 | `credential-leakage-github-t1552.json` | Credential Leakage via Public GitHub Repository | T1552, T1078, T1213, T1021 | D3-CS, D3-OSM, D3-UGLPA, D3-CRO, D3-AL, D3-CH |
 | `infostealer-rat-t1555.json` | Infostealer with RAT on Developer Workstation | T1555, T1219, T1071, T1539, T1059 | D3-OSM, D3-NTCD, D3-PSA, D3-NI, D3-CRO, D3-EAL |
 | `ad-compromise-t1003.json` | Active Directory On-Premise Compromise | T1003, T1558, T1550, T1482, T1484 | D3-OSM, D3-NTCD, D3-NI, D3-AL, D3-CRO, D3-DAM |
+| `endpoint-malware-t1204.json` | Endpoint Malware Detection & Response | T1204, T1059, T1547, T1053, T1036, T1027, T1071, T1055 | Process Spawn Analysis, Network Isolation, File Hashing, Application Allowlisting, DNS Denylisting |
 
 ---
 
@@ -89,9 +102,12 @@ Additionally supports importing:
 
 ```
 index.html              App shell
-css/raccoon-ir.css      Purple/dark theme
+css/raccoon-ir.css      Base theme and print layout
+css/studio.css          Responsive workspace and dialogs
 js/
   app.js                Main controller (RaccoonIRApp)
+  studio.js             Workspace navigation, library, guided views and snapshots
+  offline-examples.js   Generated catalog for local file access
   models.js             Data model factories & registry
   dm-editor.js          SVG dependency model editor
   pb-editor.js          SVG playbook process editor
@@ -132,3 +148,7 @@ RaccoonIR implements a metamodel combining four packages:
 ## License
 
 MIT
+
+## Workspace checks
+
+Run `python3 tests/workspace.py` with Firefox installed. The checks use a temporary browser profile and a loopback server, including for the autosave and project replacement tests.
