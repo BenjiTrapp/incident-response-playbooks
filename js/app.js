@@ -174,10 +174,11 @@ class RaccoonIRApp {
     document.querySelectorAll('.view-panel').forEach(p => {
       p.classList.toggle('active', p.id === tab + '-view');
     });
+    if (tab === 'impact') this._selectImpactDefaults();
     this._renderViewToolbar();
     if (tab === 'metrics')  this._renderMetrics();
     if (tab === 'symbiosis') this._renderSymbiosis();
-    if (tab === 'impact')   this._renderImpactView();
+    if (tab === 'impact')   this.impactView?.render();
     if (tab === 'mitre')    this._renderMitreView();
     // Auto-select first DM or root process if none selected
     if (tab === 'dm' && this.dmEditor && !this.dmEditor.dm) {
@@ -1322,6 +1323,13 @@ class RaccoonIRApp {
     el.appendChild(group);
   }
 
+  // A shared responder tool may still be needed by another activity.
+  _removeUnusedActuator(id) {
+    const inUse = Object.values(this.project.model.processes).some(p =>
+      p.resourceIds?.includes(id) || p.resourceUsedIds?.includes(id));
+    if (!inUse) delete this.project.model.actuators[id];
+  }
+
   _renderActuatorsList(el, proc) {
     const group = document.createElement('div');
     group.className = 'prop-group';
@@ -1338,7 +1346,7 @@ class RaccoonIRApp {
       del.className = 'pli-btn del'; del.textContent = '×';
       del.addEventListener('click', () => {
         proc.resourceIds = proc.resourceIds.filter(r => r !== rid);
-        delete this.project.model.actuators[rid];
+        this._removeUnusedActuator(rid);
         this._renderProcessProperties(proc); this._markDirty();
       });
       li.appendChild(del);
@@ -2168,9 +2176,6 @@ class RaccoonIRApp {
         ...proc.artifactInStateUsedIds
       ];
       for (const instId of instsToRemove) this._deleteConnection(instId);
-      // Remove actuators
-      for (const actId of proc.resourceIds) delete this.project.model.actuators[actId];
-      // Remove ext refs
       // Remove from parent
       for (const p of Object.values(this.project.model.processes)) {
         p.subProcessIds = p.subProcessIds.filter(s => s !== id);
@@ -2181,6 +2186,7 @@ class RaccoonIRApp {
       // Remove pb view
       delete this.project.representation.pbViews[id];
       delete this.project.model.processes[id];
+      for (const actId of proc.resourceIds) this._removeUnusedActuator(actId);
     };
     removeProc(procId);
     this.pbEditor && this.pbEditor.render();
@@ -3161,7 +3167,7 @@ class RaccoonIRApp {
     tb.appendChild(hint);
   }
 
-  _renderImpactView() {
+  _selectImpactDefaults() {
     if (!this.impactView) return;
     const iv = this.impactView;
     // Auto-select first items if nothing chosen yet
@@ -3173,7 +3179,6 @@ class RaccoonIRApp {
       const first = Object.values(this.project.model.dependencyModels)[0];
       if (first) iv.selectedDMId = first.id;
     }
-    iv.render();
   }
 
   /** Capture current model state: all paragon leafProbabilities + all activity statuses. */

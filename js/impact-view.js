@@ -38,6 +38,10 @@ class ImpactView {
 
     // Expand/collapse state for the activity tree
     this._collapsed    = new Set();  // procIds whose children are hidden
+    this._pages = document.getElementById('impact-pages');
+    this._activityPage = 0;
+    this._pages.firstElementChild.onclick = () => this._pageActivities(-1);
+    this._pages.lastElementChild.onclick = () => this._pageActivities(1);
 
     // DM pane expand/collapse
     this._dmCollapsed  = new Set();  // paragonIds whose children are hidden
@@ -81,6 +85,9 @@ class ImpactView {
     this._dividerDragStartW  = 0;
 
     this._bindEvents();
+    new ResizeObserver(() => {
+      if (this.svg.clientHeight && this.svg.clientWidth) this.render();
+    }).observe(this.svg);
   }
 
   /* ---- Public API ---- */
@@ -106,6 +113,7 @@ class ImpactView {
   setSimMode(mode) {
     if (this._simMode === mode) mode = null;   // toggle off
     this._simMode = mode;
+    this._activityPage = 0;
     this._executedIds  = new Set();
     this._simOverrides = {};
     this.activeActivityId = null;
@@ -125,6 +133,7 @@ class ImpactView {
 
   /** Reset all simulation state (clears executed set, step index, overrides). */
   resetSim() {
+    this._activityPage = 0;
     this._executedIds  = new Set();
     this._simOverrides = {};
     this._stepQueue    = [];
@@ -246,6 +255,7 @@ class ImpactView {
    * Used when stepping to an activity that may be inside a collapsed node.
    */
   _ensureVisible(procId) {
+    this._revealActivity = procId;
     const findPath = (fromId, targetId, path) => {
       if (fromId === targetId) return path;
       const proc = this.app.project.model.processes[fromId];
@@ -283,7 +293,7 @@ class ImpactView {
     }
   }
 
-  render() {
+  render(printPage = null) {
     const vp = this.vp;
     if (!vp) return;
     vp.innerHTML = '';
@@ -292,11 +302,11 @@ class ImpactView {
     this._proxyTargetMap = {};
 
     const svgR = this.svg.getBoundingClientRect();
-    const W    = Math.max(svgR.width,  600);
-    const H    = Math.max(svgR.height, 400);
+    const W    = printPage ? printPage.width : Math.max(svgR.width, 600);
+    const H    = printPage ? printPage.height : Math.max(svgR.height, 400);
 
     // Left pane width driven by _divXRatio (user-draggable)
-    const DIVX = Math.max(80, Math.min(W - 80, Math.floor(W * this._divXRatio)));
+    const DIVX = printPage ? 320 : Math.max(80, Math.min(W - 80, Math.floor(W * this._divXRatio)));
     const PAD  = 14;
 
     this._DIVX  = DIVX;
@@ -364,8 +374,9 @@ class ImpactView {
     // --- content ---
     if (this.selectedRootProcessId &&
         this.app.project.model.processes[this.selectedRootProcessId]) {
-      this._renderActivities(vp, PAD, 34, DIVX - PAD * 2, H - 34);
+      this._renderActivities(vp, PAD, 34, DIVX - PAD * 2, H - 34, printPage);
     } else {
+      this._pages.hidden = true;
       this._hint(vp, DIVX / 2, H / 2, 'Select a Playbook in the toolbar');
     }
 
@@ -382,158 +393,189 @@ class ImpactView {
 
   /* ---- Left pane: activity list ---- */
 
-  _renderActivities(vp, paneX, paneY, paneW, paneH) {
+  _pageActivities(delta) {
+    this._activityPage += delta;
+    this.render();
+  }
+
+  _visibleActivities(available, rowHeight, gap, printPage) {
+    // Page only the activity rows. Keep the dependency model and impact
+    // arrows in the same coordinate system while moving through long plans.
+    const processes = this.app.project.model.processes;
+    const root = processes[this.selectedRootProcessId];
+    const rows = [];
+    const collect = (proc, depth) => {
+      if (!proc || depth > 15) return;
+      if (depth > 0) rows.push({proc, depth});
+      if (printPage || !depth || !this._collapsed.has(proc.id)) {
+        for (const id of proc.subProcessIds || []) collect(processes[id], depth + 1);
+      }
+    };
+    collect(root, 0);
+    if (printPage) {
+      const size = Math.max(1, Math.floor((available + gap) / rowHeight));
+      printPage.total = Math.max(1, Math.ceil(rows.length / size));
+      return rows.slice(printPage.index * size, (printPage.index + 1) * size);
+    }
+    if (root !== this._pageRoot) {
+      this._activityPage = 0;
+      this._pageRoot = root;
+    }
+    this._pages.hidden = rows.length * rowHeight - gap <= available;
+    const pageHeight = available - (this._pages.hidden ? 0 : this._pages.offsetHeight + 8);
+    const size = Math.max(1, Math.floor((pageHeight + gap) / rowHeight));
+    if (this._revealActivity || (this._pageSize !== size && this._stepIndex >= 0)) {
+      const target = this._revealActivity || this._stepQueue[this._stepIndex];
+      const index = rows.findIndex(row => row.proc.id === target);
+      if (index >= 0) this._activityPage = Math.floor(index / size);
+      this._revealActivity = null;
+    }
+    this._pageSize = size;
+    const lastPage = Math.ceil(rows.length / size) - 1;
+    this._activityPage = Math.max(0, Math.min(lastPage, this._activityPage));
+    const start = this._activityPage * size;
+    const end = Math.min(start + size, rows.length);
+    if (!this._pages.hidden) {
+      this._pages.firstElementChild.disabled = start === 0;
+      this._pages.lastElementChild.disabled = end === rows.length;
+      const count = this._pages.querySelector('span');
+      const range = `${start + 1}–${end} of ${rows.length}`;
+      if (count.textContent !== range) count.textContent = range;
+    }
+
+    return rows.slice(start, end);
+  }
+
+  _renderActivities(vp, paneX, paneY, paneW, paneH, printPage) {
     const AH     = 34;
     const VGAP   = 5;
     const INDENT = 10;
     const MAX_W  = Math.min(paneW - 6, 260);
     let y        = paneY;
+    const available = printPage ? paneH : Math.min(paneH, this.svg.clientHeight - paneY);
+    for (const {proc, depth} of this._visibleActivities(available, AH + VGAP, VGAP, printPage)) {
+      const indent  = (depth - 1) * INDENT;
+      const x       = paneX + indent;
+      const w       = Math.max(60, MAX_W - indent);
+      const hasKids = (proc.subProcessIds || []).length > 0;
 
-    const collect = (procId, depth) => {
-      if (y + AH > paneY + paneH) return;   // clip to pane
-      const proc = this.app.project.model.processes[procId];
-      if (!proc || depth > 15) return;
+      const isAct      = proc.id === this.activeActivityId;
+      const hasImp     = proc.activityImpacts && proc.activityImpacts.length > 0;
+      const isExecuted = this._simMode === 'execute' && this._executedIds.has(proc.id);
+      const stepPos    = this._simMode === 'step' ? this._stepQueue.indexOf(proc.id) : -1;
+      const isCurrent  = this._simMode === 'step' && stepPos === this._stepIndex;
+      const isPast     = this._simMode === 'step' && stepPos >= 0 && stepPos < this._stepIndex;
+      const isFuture   = this._simMode === 'step' && stepPos > this._stepIndex;
 
-      if (depth > 0) {
-        const indent  = (depth - 1) * INDENT;
-        const x       = paneX + indent;
-        const w       = Math.max(60, MAX_W - indent);
-        const hasKids = (proc.subProcessIds || []).length > 0;
+      const fill   = isExecuted                               ? '#0a2a10'
+                   : isCurrent                               ? '#1e1a00'
+                   : isPast                                  ? '#081a0a'
+                   : proc.status === 'COMPLETED'             ? '#0d2210'
+                   : proc.status === 'IN_PROGRESS'           ? '#22200a'
+                   :                                           '#0e1828';
+      const stroke = isExecuted                              ? '#2ecc71'
+                   : isCurrent                               ? '#f39c12'
+                   : isPast                                  ? '#27ae60'
+                   : isFuture                                ? '#2a3a4a'
+                   : isAct                                   ? '#a855f7'
+                   : hasImp                                  ? '#c0392b'
+                   :                                           '#1e2d45';
+      const sw     = (isExecuted || isCurrent || isPast || isAct || hasImp) ? 2 : 1;
 
-        const isAct      = proc.id === this.activeActivityId;
-        const hasImp     = proc.activityImpacts && proc.activityImpacts.length > 0;
-        const isExecuted = this._simMode === 'execute' && this._executedIds.has(proc.id);
-        const stepPos    = this._simMode === 'step' ? this._stepQueue.indexOf(proc.id) : -1;
-        const isCurrent  = this._simMode === 'step' && stepPos === this._stepIndex;
-        const isPast     = this._simMode === 'step' && stepPos >= 0 && stepPos < this._stepIndex;
-        const isFuture   = this._simMode === 'step' && stepPos > this._stepIndex;
+      const g = this._el('g');
+      g.setAttribute('data-act-id', proc.id);
+      g.style.cursor = 'pointer';
 
-        const fill   = isExecuted                               ? '#0a2a10'
-                     : isCurrent                               ? '#1e1a00'
-                     : isPast                                  ? '#081a0a'
-                     : proc.status === 'COMPLETED'             ? '#0d2210'
-                     : proc.status === 'IN_PROGRESS'           ? '#22200a'
-                     :                                           '#0e1828';
-        const stroke = isExecuted                              ? '#2ecc71'
-                     : isCurrent                               ? '#f39c12'
-                     : isPast                                  ? '#27ae60'
-                     : isFuture                                ? '#2a3a4a'
-                     : isAct                                   ? '#a855f7'
-                     : hasImp                                  ? '#c0392b'
-                     :                                           '#1e2d45';
-        const sw     = (isExecuted || isCurrent || isPast || isAct || hasImp) ? 2 : 1;
+      this._rect(g, x, y, w, AH, { fill, stroke, 'stroke-width': sw, rx: 4 });
 
-        const g = this._el('g');
-        g.setAttribute('data-act-id', proc.id);
-        g.style.cursor = 'pointer';
+      // Expand / collapse triangle for composite activities
+      const isCollapsed = !printPage && this._collapsed.has(proc.id);
+      const textOffsetX = hasKids ? 18 : 8;
+      if (hasKids) {
+        const tri = this._el('text');
+        this._attrs(tri, {
+          x: x + 9, y: y + AH / 2 + 4,
+          fill: '#a855f7', 'font-size': 10, 'text-anchor': 'middle',
+          'font-weight': 'bold'
+        });
+        tri.textContent = isCollapsed ? '▶' : '▼';
+        tri.setAttribute('data-toggle-id', proc.id);
+        tri.style.cursor = 'pointer';
+        g.appendChild(tri);
 
-        this._rect(g, x, y, w, AH, { fill, stroke, 'stroke-width': sw, rx: 4 });
-
-        // Expand / collapse triangle for composite activities
-        const isCollapsed = this._collapsed.has(proc.id);
-        const textOffsetX = hasKids ? 18 : 8;
-        if (hasKids) {
-          const tri = this._el('text');
-          this._attrs(tri, {
-            x: x + 9, y: y + AH / 2 + 4,
-            fill: '#a855f7', 'font-size': 10, 'text-anchor': 'middle',
-            'font-weight': 'bold'
+        // Collapsed child-count badge
+        if (isCollapsed) {
+          const childCount = (proc.subProcessIds || []).length;
+          const badge = this._el('text');
+          this._attrs(badge, {
+            x: x + w - 22, y: y + AH / 2 + 4,
+            fill: '#a855f7', 'font-size': 9, 'text-anchor': 'middle'
           });
-          tri.textContent = isCollapsed ? '▶' : '▼';
-          tri.setAttribute('data-toggle-id', proc.id);
-          tri.style.cursor = 'pointer';
-          g.appendChild(tri);
-
-          // Collapsed child-count badge
-          if (isCollapsed) {
-            const childCount = (proc.subProcessIds || []).length;
-            const badge = this._el('text');
-            this._attrs(badge, {
-              x: x + w - 22, y: y + AH / 2 + 4,
-              fill: '#a855f7', 'font-size': 9, 'text-anchor': 'middle'
-            });
-            badge.textContent = `+${childCount}`;
-            badge.setAttribute('data-toggle-id', proc.id);
-            g.appendChild(badge);
-          }
+          badge.textContent = `+${childCount}`;
+          badge.setAttribute('data-toggle-id', proc.id);
+          g.appendChild(badge);
         }
-
-        // Name
-        const t = this._el('text');
-        this._attrs(t, { x: x + textOffsetX, y: y + AH / 2 + 4,
-                         fill: isAct ? '#e4e8f0' : '#aab8cc',
-                         'font-size': 11 });
-        t.textContent = this._trunc(proc.name, Math.floor((w - textOffsetX - 14) / 6.5));
-        g.appendChild(t);
-
-        // Simulation state badge (overlays status dot when in sim mode)
-        if (isExecuted || isPast) {
-          const bt = this._el('text');
-          this._attrs(bt, { x: x + w - 8, y: y + AH / 2 + 4,
-                            fill: '#2ecc71', 'font-size': 11, 'text-anchor': 'middle',
-                            'font-weight': 'bold' });
-          bt.textContent = '✓';
-          g.appendChild(bt);
-        } else if (isCurrent) {
-          const bt = this._el('text');
-          this._attrs(bt, { x: x + w - 8, y: y + AH / 2 + 4,
-                            fill: '#f39c12', 'font-size': 11, 'text-anchor': 'middle',
-                            'font-weight': 'bold' });
-          bt.textContent = '▶';
-          g.appendChild(bt);
-        } else {
-          // Normal status dot
-          const SC = { COMPLETED: '#2ecc71', IN_PROGRESS: '#f39c12' };
-          if (SC[proc.status]) {
-            const dot = this._el('circle');
-            this._attrs(dot, { cx: x + w - 10, cy: y + AH / 2, r: 3,
-                               fill: SC[proc.status] });
-            g.appendChild(dot);
-          }
-        }
-
-        // Impact count badge (suppressed in step mode for future steps to reduce noise)
-        if (hasImp && !isFuture) {
-          const bc = this._el('circle');
-          this._attrs(bc, { cx: x + w - 10, cy: y + 7, r: 7, fill: '#7a1e1e' });
-          g.appendChild(bc);
-          const bt = this._el('text');
-          this._attrs(bt, { x: x + w - 10, y: y + 11,
-                            fill: '#ffaaaa', 'font-size': 9, 'text-anchor': 'middle' });
-          bt.textContent = proc.activityImpacts.length;
-          g.appendChild(bt);
-        }
-
-        // Connect handle (visible in connect mode)
-        if (this.connectMode) {
-          const h = this._el('circle');
-          this._attrs(h, { cx: x + w, cy: y + AH / 2, r: 6,
-                           fill: '#a855f7', stroke: '#fff', 'stroke-width': 1.5 });
-          h.style.cursor = 'crosshair';
-          h.setAttribute('data-connect-from', proc.id);
-          g.appendChild(h);
-        }
-
-        vp.appendChild(g);
-        this._actNodes[proc.id] = { x, y, w, h: AH };
-        y += AH + VGAP;
       }
 
-      // Only recurse if not collapsed (root at depth 0 is never in _collapsed)
-      if (depth === 0 || !this._collapsed.has(procId)) {
-        for (const subId of (proc.subProcessIds || [])) collect(subId, depth + 1);
+      // Name
+      const t = this._el('text');
+      this._attrs(t, { x: x + textOffsetX, y: y + AH / 2 + 4,
+                       fill: isAct ? '#e4e8f0' : '#aab8cc',
+                       'font-size': 11 });
+      t.textContent = this._trunc(proc.name, Math.floor((w - textOffsetX - 14) / 6.5));
+      g.appendChild(t);
+
+      // Simulation state badge (overlays status dot when in sim mode)
+      if (isExecuted || isPast) {
+        const bt = this._el('text');
+        this._attrs(bt, { x: x + w - 8, y: y + AH / 2 + 4,
+                          fill: '#2ecc71', 'font-size': 11, 'text-anchor': 'middle',
+                          'font-weight': 'bold' });
+        bt.textContent = '✓';
+        g.appendChild(bt);
+      } else if (isCurrent) {
+        const bt = this._el('text');
+        this._attrs(bt, { x: x + w - 8, y: y + AH / 2 + 4,
+                          fill: '#f39c12', 'font-size': 11, 'text-anchor': 'middle',
+                          'font-weight': 'bold' });
+        bt.textContent = '▶';
+        g.appendChild(bt);
+      } else {
+        // Normal status dot
+        const SC = { COMPLETED: '#2ecc71', IN_PROGRESS: '#f39c12' };
+        if (SC[proc.status]) {
+          const dot = this._el('circle');
+          this._attrs(dot, { cx: x + w - 10, cy: y + AH / 2, r: 3,
+                             fill: SC[proc.status] });
+          g.appendChild(dot);
+        }
       }
-    };
 
-    collect(this.selectedRootProcessId, 0);
+      // Impact count badge (suppressed in step mode for future steps to reduce noise)
+      if (hasImp && !isFuture) {
+        const bc = this._el('circle');
+        this._attrs(bc, { cx: x + w - 10, cy: y + 7, r: 7, fill: '#7a1e1e' });
+        g.appendChild(bc);
+        const bt = this._el('text');
+        this._attrs(bt, { x: x + w - 10, y: y + 11,
+                          fill: '#ffaaaa', 'font-size': 9, 'text-anchor': 'middle' });
+        bt.textContent = proc.activityImpacts.length;
+        g.appendChild(bt);
+      }
 
-    // Overflow hint
-    if (y >= paneY + paneH) {
-      const ot = this._el('text');
-      this._attrs(ot, { x: paneX + MAX_W / 2, y: paneY + paneH - 6,
-                        fill: '#3a4a5e', 'font-size': 10, 'text-anchor': 'middle' });
-      ot.textContent = 'Collapse activities (▼) to fit more on screen';
-      vp.appendChild(ot);
+      // Connect handle (visible in connect mode)
+      if (this.connectMode) {
+        const h = this._el('circle');
+        this._attrs(h, { cx: x + w, cy: y + AH / 2, r: 6,
+                         fill: '#a855f7', stroke: '#fff', 'stroke-width': 1.5 });
+        h.style.cursor = 'crosshair';
+        h.setAttribute('data-connect-from', proc.id);
+        g.appendChild(h);
+      }
+
+      vp.appendChild(g);
+      this._actNodes[proc.id] = { x, y, w, h: AH };
+      y += AH + VGAP;
     }
   }
 
@@ -1054,7 +1096,10 @@ class ImpactView {
       } else if (this._simMode === 'step') {
         // Step mode: clicking jumps to that step
         const idx = this._stepQueue.indexOf(id);
-        if (idx >= 0) this.jumpToStep(idx);
+        if (idx >= 0) {
+          this.jumpToStep(idx);
+          this.app._renderViewToolbar();
+        }
       } else {
         // Preview mode: single-activity impact preview
         this.activeActivityId = (id === this.activeActivityId) ? null : id;

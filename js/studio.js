@@ -183,6 +183,7 @@ function initStudio(app) {
     const center = el(flow,'section');
     el(center,'small','Phase '+(phaseIndex+1)+' / '+phases.length);
     el(center,'h2',phase.name);
+    if (phase.notes && phase.subProcessIds?.length) el(center,'p',phase.notes);
     if (!tasks.length) return;
     const roles = t => (t.associatedRoleIds||[]).map(id=>model.roles[id]?.name).filter(Boolean).join(', ') || 'Unassigned';
     if (run) {
@@ -228,6 +229,18 @@ function initStudio(app) {
       guide(true,rootIndex,phaseIndex,step);
       dialog.querySelector('.flow section:last-child button').focus();
     },done.has(t.id)?'checked':'primary');
+    const sources = (t.relatedReferenceIds || []).map(id=>model.externalReferences[id])
+      .filter(ref=>ref?.name && /^https:\/\//i.test(ref.url));
+    if (sources.length) {
+      const references = el(details,'details');
+      el(references,'summary','Response guidance');
+      for (const ref of sources) {
+        const link = el(references,'a',ref.name);
+        link.href = ref.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    }
   }
 
   function snapshots() {

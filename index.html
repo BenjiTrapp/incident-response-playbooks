@@ -184,6 +184,11 @@
             <rect id="impact-grid-bg" width="100%" height="100%" fill="url(#impact-grid-large)"/>
             <g id="impact-viewport"></g>
           </svg>
+          <nav id="impact-pages" aria-label="Playbook activities" hidden>
+            <button type="button" aria-label="Previous activities" title="Previous activities">↑</button>
+            <span role="status" aria-atomic="true"></span>
+            <button type="button" aria-label="Next activities" title="Next activities">↓</button>
+          </nav>
           <div class="zoom-controls">
             <button class="zoom-btn" id="impact-zoom-in" title="Zoom In">+</button>
             <button class="zoom-btn" id="impact-zoom-out" title="Zoom Out">&minus;</button>
@@ -520,37 +525,22 @@
       container.appendChild(notes);
     }
 
-    // Artifacts consumed
-    if (proc.artifactInStateUsedIds && proc.artifactInStateUsedIds.length > 0) {
-      var inputs = proc.artifactInStateUsedIds.map(function(instId) {
-        var inst = project.model.artifactStateInstances[instId];
-        if (!inst) return null;
-        var state = project.model.artifactStates[inst.artifactStateId];
-        return state ? (state.artifactName + ' [' + state.name + ']') : instId;
-      }).filter(Boolean);
-      if (inputs.length > 0) {
-        var inEl = document.createElement('p');
-        inEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
-        inEl.innerHTML = '<strong>Inputs:</strong> ' + inputs.join(', ');
-        container.appendChild(inEl);
-      }
+    // One state can have separate handoffs to several teams.
+    function printArtifacts(label, ids) {
+      if (!ids || !ids.length) return;
+      var names = Object.values(project.model.artifactStates)
+        .filter(function(state) { return (state.instanceIds || []).some(function(id) { return ids.includes(id); }); })
+        .map(function(state) { return state.artifactName + ' [' + state.name + ']'; });
+      if (!names.length) return;
+      var line = document.createElement('p');
+      line.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
+      var heading = document.createElement('strong');
+      heading.textContent = label;
+      line.append(heading, ' ' + names.join(', '));
+      container.appendChild(line);
     }
-
-    // Artifacts produced
-    if (proc.resultArtifactInStateIds && proc.resultArtifactInStateIds.length > 0) {
-      var outputs = proc.resultArtifactInStateIds.map(function(instId) {
-        var inst = project.model.artifactStateInstances[instId];
-        if (!inst) return null;
-        var state = project.model.artifactStates[inst.artifactStateId];
-        return state ? (state.artifactName + ' [' + state.name + ']') : instId;
-      }).filter(Boolean);
-      if (outputs.length > 0) {
-        var outEl = document.createElement('p');
-        outEl.style.cssText = 'margin:0 0 2px; font-size:9pt; color:#666;';
-        outEl.innerHTML = '<strong>Outputs:</strong> ' + outputs.join(', ');
-        container.appendChild(outEl);
-      }
-    }
+    printArtifacts('Inputs', proc.artifactInStateUsedIds);
+    printArtifacts('Outputs', proc.resultArtifactInStateIds);
 
     // MITRE ATT&CK
     if (proc.mitreTechniques && proc.mitreTechniques.length > 0) {
@@ -599,6 +589,7 @@
     var savedPBId = pbEditor.currentProcessId;
     var savedIVDM = impactView.selectedDMId;
     var savedIVProc = impactView.selectedRootProcessId;
+    var savedTransform = [impactView._dmZoom, impactView._dmPanX, impactView._dmPanY];
 
     // --- Section 1: All Dependency Models ---
     var dmContainer = document.getElementById('print-dm-container');
@@ -740,11 +731,21 @@
             if (!proc) return;
             impactView.selectedDMId = dm.id;
             impactView.selectedRootProcessId = procId;
-            impactView.render();
-            var svgClone = cloneSvgForPrint(impactView.svg);
-            var label = (proc.name || procId) + ' \u2194 ' + (dm.name || dm.id);
-            svgClone.insertBefore(makeSubHeading(label), svgClone.firstChild);
-            impactContainer.appendChild(svgClone);
+            impactView._dmZoom = null;
+            // Paginate the whole response even if the screen view is hidden or collapsed.
+            var page = {width: 1440, height: 814, index: 0, total: 1};
+            for (; page.index < page.total; page.index++) {
+              impactView.render(page);
+              var svgClone = cloneSvgForPrint(impactView.svg);
+              var diagram = svgClone.querySelector('svg');
+              diagram.setAttribute('viewBox', '0 0 ' + page.width + ' ' + page.height);
+              // The fitted diagram must not reference the live viewport's clip path.
+              diagram.querySelectorAll('[clip-path]').forEach(function(g) { g.removeAttribute('clip-path'); });
+              var label = (proc.name || procId) + ' \u2194 ' + (dm.name || dm.id);
+              if (page.total > 1) label += ' · ' + (page.index + 1) + ' / ' + page.total;
+              svgClone.insertBefore(makeSubHeading(label), diagram);
+              impactContainer.appendChild(svgClone);
+            }
           });
         });
       }
@@ -777,6 +778,7 @@
     if (savedPBId) pbEditor.setProcess(savedPBId);
     impactView.selectedDMId = savedIVDM;
     impactView.selectedRootProcessId = savedIVProc;
+    [impactView._dmZoom, impactView._dmPanX, impactView._dmPanY] = savedTransform;
     impactView.render();
   });
 })();

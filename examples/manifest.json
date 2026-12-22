@@ -5,6 +5,11 @@
     "description": "Spearphishing incident response playbook with MITRE ATT&CK (T1566, T1204, T1078) and D3FEND (Email Removal, Homoglyph Detection, DNS Denylisting) mappings."
   },
   {
+    "filename": "artex-iis-t1190.json",
+    "name": "ARTEX on IIS — NemesIIS Response (T1190)",
+    "description": "ARTEX-assisted intrusion into an ASP.NET portal on IIS via NemesIIS (CVE-2026-142748). Triage, containment, web shell investigation, data impact, notification decisions, machineKey rotation, verified rebuild and phased recovery. ATT&CK T1190, T1059.003, T1505.003, T1552.001, T1078, T1021.002, T1213. D3FEND includes Process Spawn Analysis, Network Isolation, Credential Rotation and Software Update."
+  },
+  {
     "filename": "ransomware-t1486.json",
     "name": "Ransomware Incident Response (T1486)",
     "description": "Ransomware response playbook covering encryption impact, lateral movement containment, and backup recovery. ATT&CK: T1486, T1490, T1021. D3FEND: Network Isolation, Backup Analysis."

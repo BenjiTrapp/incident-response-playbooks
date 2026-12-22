@@ -1,0 +1,2273 @@
+{
+  "name": "ARTEX on IIS — NemesIIS Response (T1190)",
+  "version": "1.0",
+  "snapshots": [],
+  "baseline": null,
+  "createdAt": "2026-12-22T00:00:00.000Z",
+  "model": {
+    "dependencyModels": {
+      "dm-iis": {
+        "id": "dm-iis",
+        "name": "IIS portal · simulation",
+        "rootId": "pg-root",
+        "paragons": {
+          "pg-root": {
+            "id": "pg-root",
+            "description": "Trusted IIS service",
+            "type": "AND",
+            "leafProbability": 1.0,
+            "childIds": ["pg-service", "pg-integrity", "pg-trust", "pg-assurance"],
+            "criticalThreshold": 0.75,
+            "notifyMode": "REQUEST_APPROVAL",
+            "stakeholders": [{"name": "Incident commander", "contact": "ic@example.invalid", "roleId": "role-ic"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-service": {
+            "id": "pg-service",
+            "description": "Portal availability",
+            "type": "OR",
+            "leafProbability": 1.0,
+            "childIds": ["pg-primary", "pg-standby"],
+            "criticalThreshold": 0.9,
+            "notifyMode": "REQUEST_APPROVAL",
+            "stakeholders": [{"name": "Service owner", "contact": "owner@example.invalid", "roleId": "role-owner"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-primary": {
+            "id": "pg-primary",
+            "description": "Primary pool",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.93,
+            "childIds": [],
+            "criticalThreshold": 0.8,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "IIS administrator", "contact": "web@example.invalid", "roleId": "role-web"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-standby": {
+            "id": "pg-standby",
+            "description": "Clean spare pool",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.15,
+            "childIds": [],
+            "criticalThreshold": 0.8,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "Service owner", "contact": "owner@example.invalid", "roleId": "role-owner"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-integrity": {
+            "id": "pg-integrity",
+            "description": "Host integrity",
+            "type": "AND",
+            "leafProbability": 1.0,
+            "childIds": ["pg-image", "pg-patch"],
+            "criticalThreshold": 0.85,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "IIS administrator", "contact": "web@example.invalid", "roleId": "role-web"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-image": {
+            "id": "pg-image",
+            "description": "Verified deployment",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.45,
+            "childIds": [],
+            "criticalThreshold": 0.9,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "Forensics lead", "contact": "dfir@example.invalid", "roleId": "role-dfir"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-patch": {
+            "id": "pg-patch",
+            "description": "Patched runtime",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.56,
+            "childIds": [],
+            "criticalThreshold": 0.95,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "IIS administrator", "contact": "web@example.invalid", "roleId": "role-web"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-trust": {
+            "id": "pg-trust",
+            "description": "Identity trust",
+            "type": "AND",
+            "leafProbability": 1.0,
+            "childIds": ["pg-keys", "pg-access"],
+            "criticalThreshold": 0.9,
+            "notifyMode": "REQUEST_APPROVAL",
+            "stakeholders": [{"name": "Identity lead", "contact": "iam@example.invalid", "roleId": "role-iam"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-keys": {
+            "id": "pg-keys",
+            "description": "Application secrets",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.48,
+            "childIds": [],
+            "criticalThreshold": 0.95,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "Identity lead", "contact": "iam@example.invalid", "roleId": "role-iam"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-access": {
+            "id": "pg-access",
+            "description": "Session controls",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.74,
+            "childIds": [],
+            "criticalThreshold": 0.9,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "Identity lead", "contact": "iam@example.invalid", "roleId": "role-iam"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-assurance": {
+            "id": "pg-assurance",
+            "description": "Service assurance",
+            "type": "AND",
+            "leafProbability": 1.0,
+            "childIds": ["pg-telemetry", "pg-records"],
+            "criticalThreshold": 0.85,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "SOC analyst", "contact": "soc@example.invalid", "roleId": "role-soc"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-telemetry": {
+            "id": "pg-telemetry",
+            "description": "Audit visibility",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.68,
+            "childIds": [],
+            "criticalThreshold": 0.9,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "SOC analyst", "contact": "soc@example.invalid", "roleId": "role-soc"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          },
+          "pg-records": {
+            "id": "pg-records",
+            "description": "Data integrity",
+            "type": "UNCONTROLLABLE",
+            "leafProbability": 0.8,
+            "childIds": [],
+            "criticalThreshold": 0.9,
+            "notifyMode": "NOTIFY_ONLY",
+            "stakeholders": [{"name": "Data owner", "contact": "data@example.invalid", "roleId": "role-data"}],
+            "proxyDMId": null,
+            "proxyParagonId": null
+          }
+        }
+      }
+    },
+    "organisations": {
+      "org-ir": {
+        "id": "org-ir",
+        "name": "Customer portal response team",
+        "roleIds": ["role-ic", "role-soc", "role-dfir", "role-edge", "role-web", "role-iam", "role-owner", "role-data", "role-privacy", "role-comms"],
+        "rootProcessIds": ["proc-root"]
+      }
+    },
+    "processes": {
+      "proc-root": {
+        "id": "proc-root",
+        "name": "ARTEX · IIS incident response",
+        "notes": "Exercise based on reported ARTEX-assisted exploitation of classic ASP.NET on IIS (NemesIIS, CVE-2026-142748). A customer portal has an edge alert and suspicious worker activity. Establish whether execution occurred. ARTEX is a tool, not an actor identity. The simulation follows the compromise branch. Run urgent containment, evidence collection and notification assessment in parallel. Values, thresholds and contacts are illustrative. Record evidence IDs only. Keep sensitive data in the approved case system.",
+        "objectives": ["INVESTIGATION", "MITIGATION", "REMEDIATION", "PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert", "ref-nist", "ref-update"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-triage", "proc-contain", "proc-preserve", "proc-scope", "proc-notify", "proc-repair", "proc-recover", "proc-review"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": [],
+        "resultArtifactInStateIds": []
+      },
+      "proc-triage": {
+        "id": "proc-triage",
+        "name": "Triage & decision",
+        "notes": "Separate a prevented request from host compromise. Use the incident path if evidence is missing. Do not wait for attribution to contain active harm.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-intake", "proc-exposure", "proc-correlate", "proc-decision"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": [],
+        "resultArtifactInStateIds": ["asi-triage-contain", "asi-triage-preserve"]
+      },
+      "proc-intake": {
+        "id": "proc-intake",
+        "name": "Open the incident",
+        "notes": "An edge alert on an IIS customer portal coincides with unusual worker activity. Open a restricted case with UTC time, alert IDs, site, node and owner. Confirm authorized test scope out of band. An ARTEX label alone cannot identify an operator. If execution or data loss is active, start containment and preservation now.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert", "ref-nist"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case", "act-siem"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-external-intake"],
+        "resultArtifactInStateIds": ["asi-intake-exposure", "asi-intake-volatile"]
+      },
+      "proc-exposure": {
+        "id": "proc-exposure",
+        "name": "Identify exposed nodes",
+        "notes": "Match the alert to the IIS site, application pool and backend node using load balancer logs. List every farm member, origin, standby and shared image. Record .NET Framework version and effective patch and restart dates at the time of exposure. Include any vendor-managed instances and preserve gaps.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-patch",
+        "associatedRoleIds": ["role-web", "role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-update"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-fleet", "act-edge"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-intake-exposure"],
+        "resultArtifactInStateIds": ["asi-exposure-correlate"]
+      },
+      "proc-correlate": {
+        "id": "proc-correlate",
+        "name": "Correlate execution",
+        "notes": "Compare request IDs and UTC times across WAF, IIS, application and endpoint logs. Look for an unexpected w3wp.exe child shell, web-root change or unusual egress near the alert. Compare with normal compilation and approved deployments. Separate denied actions from successful execution and note missing coverage.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-soc", "role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert", "ref-nist"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          },
+          {"techniqueId": "T1059.003", "techniqueName": "Windows Command Shell", "tactic": "Execution", "url": "https://attack.mitre.org/techniques/T1059/003/"},
+          {"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"}
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          },
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          },
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-siem", "act-edr", "act-edge"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-exposure-correlate"],
+        "resultArtifactInStateIds": ["asi-correlate-decision"]
+      },
+      "proc-decision": {
+        "id": "proc-decision",
+        "name": "Choose the response path",
+        "notes": "Blocked only requires verified denial on all paths, complete logs and no downstream signal. Document the decision, remediate exposure, monitor and close with approval. Gaps mean suspected compromise. Verified unauthorized execution means confirmed compromise. For either, page the commander, privacy lead and service owner now and start parallel work on a trusted channel.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic", "role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-correlate-decision"],
+        "resultArtifactInStateIds": ["asi-decision-edge", "asi-decision-revoke", "asi-decision-severity"]
+      },
+      "proc-contain": {
+        "id": "proc-contain",
+        "name": "Contain access",
+        "notes": "Isolate without waiting for the full investigation. Keep evidence and emergency access available on a separate trusted management path.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-service",
+        "associatedRoleIds": ["role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-edge", "proc-isolate", "proc-revoke", "proc-verify-stop"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-triage-contain"],
+        "resultArtifactInStateIds": ["asi-contain-scope"]
+      },
+      "proc-edge": {
+        "id": "proc-edge",
+        "name": "Restrict public access",
+        "notes": "Remove suspect origins from public routing and restrict direct access. Apply approved temporary edge controls across all entry points. Use a separate maintenance page if continuity is needed. Record the change owner and expiry. Confirm that traffic cannot bypass the restriction. Edge filtering alone is temporary.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-primary",
+        "associatedRoleIds": ["role-edge", "role-owner"],
+        "activityImpacts": [{"id": "imp-edge-primary", "paragonId": "pg-primary", "newValue": 0.1}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-ITF",
+            "techniqueName": "Inbound Traffic Filtering",
+            "tactic": "Isolate",
+            "url": "https://d3fend.mitre.org/technique/d3f:InboundTrafficFiltering/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edge", "act-net"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-decision-edge"],
+        "resultArtifactInStateIds": ["asi-edge-isolate"]
+      },
+      "proc-isolate": {
+        "id": "proc-isolate",
+        "name": "Quarantine IIS nodes",
+        "notes": "Use approved containment controls to isolate implicated nodes, block unnecessary outbound and internal traffic, and retain only trusted forensic access. Coordinate volatile collection before reboot or cleanup where safe. If full isolation would endanger critical services, document the approved segmentation alternative and reassess immediately.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-primary",
+        "associatedRoleIds": ["role-edge", "role-dfir"],
+        "activityImpacts": [{"id": "imp-isolate-primary", "paragonId": "pg-primary", "newValue": 0.0}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [
+          {"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"},
+          {
+            "techniqueId": "T1021.002",
+            "techniqueName": "SMB/Windows Admin Shares",
+            "tactic": "Lateral Movement",
+            "url": "https://attack.mitre.org/techniques/T1021/002/"
+          }
+        ],
+        "mitreDefend": [
+          {"techniqueId": "D3-NI", "techniqueName": "Network Isolation", "tactic": "Isolate", "url": "https://d3fend.mitre.org/technique/d3f:NetworkIsolation/"},
+          {
+            "techniqueId": "D3-OTF",
+            "techniqueName": "Outbound Traffic Filtering",
+            "tactic": "Isolate",
+            "url": "https://d3fend.mitre.org/technique/d3f:OutboundTrafficFiltering/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edr", "act-net"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-edge-isolate"],
+        "resultArtifactInStateIds": ["asi-isolate-verify-stop"]
+      },
+      "proc-revoke": {
+        "id": "proc-revoke",
+        "name": "Suspend exposed access",
+        "notes": "From a clean administrative environment, restrict affected service identities and revoke exposed tokens, grants and sessions. Cover cloud workload identities and database access. Record account IDs and revocation times, maintain a verified emergency access path and flag secrets requiring replacement after eviction.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-access",
+        "associatedRoleIds": ["role-iam"],
+        "activityImpacts": [{"id": "imp-revoke-access", "paragonId": "pg-access", "newValue": 0.88}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [
+          {"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"},
+          {
+            "techniqueId": "T1552.001",
+            "techniqueName": "Credentials In Files",
+            "tactic": "Credential Access",
+            "url": "https://attack.mitre.org/techniques/T1552/001/"
+          }
+        ],
+        "mitreDefend": [
+          {"techniqueId": "D3-ST", "techniqueName": "Session Termination", "tactic": "Evict", "url": "https://d3fend.mitre.org/technique/d3f:SessionTermination/"},
+          {
+            "techniqueId": "D3-CR",
+            "techniqueName": "Credential Revocation",
+            "tactic": "Evict",
+            "url": "https://d3fend.mitre.org/technique/d3f:CredentialRevocation/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-iam", "act-vault"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-decision-revoke"],
+        "resultArtifactInStateIds": ["asi-revoke-verify-stop"]
+      },
+      "proc-verify-stop": {
+        "id": "proc-verify-stop",
+        "name": "Verify containment",
+        "notes": "Confirm removal from the load balancer, endpoint isolation status, denied egress and absence of new sessions in independent logs. Record the final verification time and exceptions. If any suspect route or principal remains active, widen containment and escalate to the commander before recovery.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-service",
+        "associatedRoleIds": ["role-ic", "role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [{"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"}],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edge", "act-edr", "act-siem"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-isolate-verify-stop", "asi-revoke-verify-stop"],
+        "resultArtifactInStateIds": ["asi-verify-stop-timeline"]
+      },
+      "proc-preserve": {
+        "id": "proc-preserve",
+        "name": "Preserve evidence",
+        "notes": "Start this work at first suspicion alongside containment. Preserve originals before remediation and avoid delaying urgent isolation.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist", "ref-ms"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-volatile", "proc-retain", "proc-custody"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-triage-preserve"],
+        "resultArtifactInStateIds": ["asi-preserve-scope"]
+      },
+      "proc-volatile": {
+        "id": "proc-volatile",
+        "name": "Capture volatile evidence",
+        "notes": "Use approved forensic tooling and a clean collector. Preserve live process trees, logged-on identities, connections, application pool context and memory where lawful and safe. Record tool versions, timestamps and clock drift. Document any missed collection and why. Never delay urgent isolation.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist", "ref-ms"],
+        "mitreTechniques": [{"techniqueId": "T1059.003", "techniqueName": "Windows Command Shell", "tactic": "Execution", "url": "https://attack.mitre.org/techniques/T1059/003/"}],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edr", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-intake-volatile"],
+        "resultArtifactInStateIds": ["asi-volatile-retain"]
+      },
+      "proc-retain": {
+        "id": "proc-retain",
+        "name": "Protect the log window",
+        "notes": "Freeze retention from the earliest plausible exposure through recovery. Export raw WAF, proxy, IIS, Windows, EDR, DNS, firewall, identity, vault, cloud, database and deployment logs. Preserve node identifiers and time offsets. Restrict originals and index gaps, short retention and redactions.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-dfir", "role-soc"],
+        "activityImpacts": [{"id": "imp-retain-telemetry", "paragonId": "pg-telemetry", "newValue": 0.86}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist", "ref-ms"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-siem", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-volatile-retain"],
+        "resultArtifactInStateIds": ["asi-retain-custody"]
+      },
+      "proc-custody": {
+        "id": "proc-custody",
+        "name": "Seal forensic copies",
+        "notes": "Capture approved disk or VM images, web content, IIS settings, ASP.NET configuration and deployment records before rebuilding. Hash and verify originals, record source, collector, time and every transfer. Work on protected copies. Store only evidence IDs in RaccoonIR, never raw logs, secrets or customer records.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-image",
+        "associatedRoleIds": ["role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist", "ref-ms"],
+        "mitreTechniques": [
+          {"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"},
+          {
+            "techniqueId": "T1552.001",
+            "techniqueName": "Credentials In Files",
+            "tactic": "Credential Access",
+            "url": "https://attack.mitre.org/techniques/T1552/001/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-evidence", "act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-retain-custody"],
+        "resultArtifactInStateIds": ["asi-custody-timeline", "asi-custody-clean"]
+      },
+      "proc-scope": {
+        "id": "proc-scope",
+        "name": "Scope the intrusion",
+        "notes": "Reconstruct events across nodes and trust boundaries. Distinguish exposure, access, collection and transfer. Reopen containment whenever scope expands.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-assurance",
+        "associatedRoleIds": ["role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-timeline", "proc-hunt", "proc-trust", "proc-pivot", "proc-data"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-contain-scope", "asi-preserve-scope"],
+        "resultArtifactInStateIds": ["asi-scope-notify", "asi-scope-repair"]
+      },
+      "proc-timeline": {
+        "id": "proc-timeline",
+        "name": "Bound the exposure window",
+        "notes": "Align edge events with endpoint, authentication and application telemetry. Establish the last known clean state, earliest suspicious request, first corroborated execution and last related event. Record host, account, confidence and missing intervals for each. Extend the review if activity predates the original window.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-dfir", "role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          },
+          {"techniqueId": "T1059.003", "techniqueName": "Windows Command Shell", "tactic": "Execution", "url": "https://attack.mitre.org/techniques/T1059/003/"}
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          },
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-siem", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-custody-timeline", "asi-verify-stop-timeline"],
+        "resultArtifactInStateIds": ["asi-timeline-hunt", "asi-timeline-trust"]
+      },
+      "proc-hunt": {
+        "id": "proc-hunt",
+        "name": "Check persistence",
+        "notes": "On preserved copies, compare web roots, application binaries, IIS modules, handlers and startup settings against signed releases. Review unexpected scripts, services, tasks and accounts on every sibling node. Correlate file creation with actual requests. Preserve suspect files without opening them on a live server.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-image",
+        "associatedRoleIds": ["role-dfir", "role-web"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [{"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"}],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          },
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edr", "act-build", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-timeline-hunt"],
+        "resultArtifactInStateIds": ["asi-hunt-data"]
+      },
+      "proc-trust": {
+        "id": "proc-trust",
+        "name": "Map shared secrets",
+        "notes": "Determine which ASP.NET machineKey settings, connection strings, service credentials, certificates, API keys and vault references the worker could reach. Map every consumer and shared farm. Record IDs and owners only. Treat potentially exposed keys as requiring replacement even when read telemetry is missing.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-keys",
+        "associatedRoleIds": ["role-iam", "role-web"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1552.001",
+            "techniqueName": "Credentials In Files",
+            "tactic": "Credential Access",
+            "url": "https://attack.mitre.org/techniques/T1552/001/"
+          }
+        ],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-vault", "act-fleet", "act-iam"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-timeline-trust"],
+        "resultArtifactInStateIds": ["asi-trust-pivot", "asi-trust-machine-keys"]
+      },
+      "proc-pivot": {
+        "id": "proc-pivot",
+        "name": "Trace identity use",
+        "notes": "Review domain, SMB, database, vault and cloud audit records for unusual use of the pool identity or related accounts. Distinguish failed attempts from successful authentication. Add newly affected systems to the case, isolate as needed and activate the identity response team for privileged or tenant-wide exposure.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-access",
+        "associatedRoleIds": ["role-iam", "role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [
+          {"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"},
+          {
+            "techniqueId": "T1021.002",
+            "techniqueName": "SMB/Windows Admin Shares",
+            "tactic": "Lateral Movement",
+            "url": "https://attack.mitre.org/techniques/T1021/002/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-iam", "act-siem", "act-net"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-trust-pivot"],
+        "resultArtifactInStateIds": ["asi-pivot-data"]
+      },
+      "proc-data": {
+        "id": "proc-data",
+        "name": "Assess data exposure",
+        "notes": "Compare file and database access, exports, integrity checks and outbound flows with the normal workload. Record data types, affected tenants, volume ranges and destinations. Label read access, alteration and external transfer separately as confirmed, suspected or unknown. Missing egress logs cannot rule out loss.",
+        "objectives": ["INVESTIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-records",
+        "associatedRoleIds": ["role-data", "role-dfir"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1213",
+            "techniqueName": "Data from Information Repositories",
+            "tactic": "Collection",
+            "url": "https://attack.mitre.org/techniques/T1213/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-db", "act-net", "act-siem"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-hunt-data", "asi-pivot-data"],
+        "resultArtifactInStateIds": ["asi-data-notices", "asi-data-clean"]
+      },
+      "proc-notify": {
+        "id": "proc-notify",
+        "name": "Decide & notify",
+        "notes": "Start notification assessment at first suspicion. Update it here as the scope changes. Reporting and remediation may proceed in parallel.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-records",
+        "associatedRoleIds": ["role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-severity", "proc-notices", "proc-brief"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-scope-notify"],
+        "resultArtifactInStateIds": ["asi-notify-recover"]
+      },
+      "proc-severity": {
+        "id": "proc-severity",
+        "name": "Set incident severity",
+        "notes": "Classify using local policy. Escalate immediately for active execution, suspected shared-key exposure, privileged access, potential customer harm or service outage. Record severity, residual unknowns, approved downtime, deputies and next briefing time. Keep decisions and handoffs on the trusted incident channel.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic", "role-owner"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-decision-severity"],
+        "resultArtifactInStateIds": ["asi-severity-notices"]
+      },
+      "proc-notices": {
+        "id": "proc-notices",
+        "name": "Assess reporting duties",
+        "notes": "The privacy lead records when the organization became aware, affected jurisdictions, contract terms, potential harm and applicable reporting clocks. Assign an owner and due time to each required notice. Send timely preliminary reports where required and log receipts, updates or the reason for no notification.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-records",
+        "associatedRoleIds": ["role-privacy", "role-data"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-data-notices", "asi-severity-notices"],
+        "resultArtifactInStateIds": ["asi-notices-brief"]
+      },
+      "proc-brief": {
+        "id": "proc-brief",
+        "name": "Issue approved updates",
+        "notes": "Give leadership, operations and support a factual situation report with scope, customer impact, continuity options, unknowns and next update. Coordinate approved messages to customers, providers, insurers or response authorities as appropriate. Record recipient, approver, delivery time and follow-up. Avoid unverified attribution.",
+        "objectives": ["MITIGATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-service",
+        "associatedRoleIds": ["role-comms", "role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-notices-brief"],
+        "resultArtifactInStateIds": ["asi-brief-approve", "asi-brief-report"]
+      },
+      "proc-repair": {
+        "id": "proc-repair",
+        "name": "Rebuild & rotate",
+        "notes": "Rebuild inside a clean boundary. Remediate all affected copies and retire exposed trust material before allowing customer traffic.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-integrity",
+        "associatedRoleIds": ["role-web"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-update"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-clean", "proc-patch", "proc-machine-keys", "proc-rotate", "proc-baseline"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-scope-repair"],
+        "resultArtifactInStateIds": ["asi-repair-recover"]
+      },
+      "proc-clean": {
+        "id": "proc-clean",
+        "name": "Build clean replacements",
+        "notes": "After forensic release, rebuild compromised or untrusted nodes from an independently verified image predating the incident and a reviewed release. Validate administrative and deployment identities first. Keep original hosts quarantined. Never use removal of a single web shell as proof that the server is clean.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-image",
+        "associatedRoleIds": ["role-web", "role-dfir"],
+        "activityImpacts": [{"id": "imp-clean-image", "paragonId": "pg-image", "newValue": 0.99}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-update"],
+        "mitreTechniques": [{"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"}],
+        "mitreDefend": [
+          {"techniqueId": "D3-RDI", "techniqueName": "Restore Disk Image", "tactic": "Restore", "url": "https://d3fend.mitre.org/technique/d3f:RestoreDiskImage/"},
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-build", "act-fleet"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-custody-clean", "asi-data-clean"],
+        "resultArtifactInStateIds": ["asi-clean-patch"]
+      },
+      "proc-patch": {
+        "id": "proc-patch",
+        "name": "Patch and reboot the fleet",
+        "notes": "Apply supported .NET Framework fixes for CVE-2026-142748, including vendor application guidance. Check the separate IIS update for CVE-2026-105519 independently. Reboot servers and verify effective builds on each live, spare and template image. Recycling a pool is insufficient. Keep unsupported or unverified systems offline.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-patch",
+        "associatedRoleIds": ["role-web"],
+        "activityImpacts": [{"id": "imp-patch-patch", "paragonId": "pg-patch", "newValue": 0.99}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-update"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1190",
+            "techniqueName": "Exploit Public-Facing Application",
+            "tactic": "Initial Access",
+            "url": "https://attack.mitre.org/techniques/T1190/"
+          }
+        ],
+        "mitreDefend": [{"techniqueId": "D3-SU", "techniqueName": "Software Update", "tactic": "Harden", "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/"}],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-fleet", "act-build"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-clean-patch"],
+        "resultArtifactInStateIds": ["asi-patch-machine-keys"]
+      },
+      "proc-machine-keys": {
+        "id": "proc-machine-keys",
+        "name": "Replace ASP.NET machine keys",
+        "notes": "For suspected compromise, use the supported recovery procedure to replace both validation and decryption keys across each affected trust group. Coordinate the cutover on all farm nodes, including managed or automatically provisioned keys. Verify effective replacement by version or change records and retire old nodes. Never put keys in the case.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-keys",
+        "associatedRoleIds": ["role-web", "role-iam"],
+        "activityImpacts": [{"id": "imp-machine-keys-keys", "paragonId": "pg-keys", "newValue": 0.81}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1552.001",
+            "techniqueName": "Credentials In Files",
+            "tactic": "Credential Access",
+            "url": "https://attack.mitre.org/techniques/T1552/001/"
+          }
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-CRO",
+            "techniqueName": "Credential Rotation",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:CredentialRotation/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-vault", "act-build"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-trust-machine-keys", "asi-patch-machine-keys"],
+        "resultArtifactInStateIds": ["asi-machine-keys-rotate"]
+      },
+      "proc-rotate": {
+        "id": "proc-rotate",
+        "name": "Retire exposed credentials",
+        "notes": "From clean administration, replace every affected database, API, service and cloud credential. Reissue certificates if private keys were exposed. Update approved consumers, revoke superseded material and invalidate sessions again. Track owner, replacement time and verification per dependency. Escalate unresolved access before release.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-keys",
+        "associatedRoleIds": ["role-iam", "role-data"],
+        "activityImpacts": [{"id": "imp-rotate-keys", "paragonId": "pg-keys", "newValue": 0.99}, {"id": "imp-rotate-access", "paragonId": "pg-access", "newValue": 0.98}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [
+          {
+            "techniqueId": "T1552.001",
+            "techniqueName": "Credentials In Files",
+            "tactic": "Credential Access",
+            "url": "https://attack.mitre.org/techniques/T1552/001/"
+          },
+          {"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"}
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-CRO",
+            "techniqueName": "Credential Rotation",
+            "tactic": "Harden",
+            "url": "https://d3fend.mitre.org/technique/d3f:CredentialRotation/"
+          },
+          {
+            "techniqueId": "D3-CR",
+            "techniqueName": "Credential Revocation",
+            "tactic": "Evict",
+            "url": "https://d3fend.mitre.org/technique/d3f:CredentialRevocation/"
+          },
+          {"techniqueId": "D3-ST", "techniqueName": "Session Termination", "tactic": "Evict", "url": "https://d3fend.mitre.org/technique/d3f:SessionTermination/"}
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-vault", "act-iam", "act-db"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-machine-keys-rotate"],
+        "resultArtifactInStateIds": ["asi-rotate-baseline"]
+      },
+      "proc-baseline": {
+        "id": "proc-baseline",
+        "name": "Verify the clean baseline",
+        "notes": "Check deployed artifacts, modules, access policy, app pool privileges and outbound allowlists against approved baselines. Ensure standby and future images cannot restore old secrets or vulnerable builds. Confirm EDR health and delivery of a benign audit event to the SOC. Hold release on any unexplained change or coverage gap.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-dfir", "role-web"],
+        "activityImpacts": [{"id": "imp-baseline-telemetry", "paragonId": "pg-telemetry", "newValue": 0.99}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-cert"],
+        "mitreTechniques": [{"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"}],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          },
+          {
+            "techniqueId": "D3-OTF",
+            "techniqueName": "Outbound Traffic Filtering",
+            "tactic": "Isolate",
+            "url": "https://d3fend.mitre.org/technique/d3f:OutboundTrafficFiltering/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edr", "act-siem", "act-build"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-rotate-baseline"],
+        "resultArtifactInStateIds": ["asi-baseline-validate"]
+      },
+      "proc-recover": {
+        "id": "proc-recover",
+        "name": "Restore in stages",
+        "notes": "Use a clean standby or maintenance page for rollback. Never restore the compromised system or its retired secrets.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-service",
+        "associatedRoleIds": ["role-owner"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-validate", "proc-approve", "proc-canary", "proc-traffic"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-notify-recover", "asi-repair-recover"],
+        "resultArtifactInStateIds": ["asi-recover-review"]
+      },
+      "proc-validate": {
+        "id": "proc-validate",
+        "name": "Test data and sign-in",
+        "notes": "In isolation, reconcile records and transactions with trusted audit history and validate restored data with the data owner. Test login, logout, role boundaries and ASP.NET postbacks across clean nodes with test accounts. Confirm pre-rotation test sessions are invalid. Return failures to rebuild or identity recovery.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-records",
+        "associatedRoleIds": ["role-owner", "role-data", "role-iam"],
+        "activityImpacts": [{"id": "imp-validate-records", "paragonId": "pg-records", "newValue": 0.99}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [{"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"}],
+        "mitreDefend": [
+          {"techniqueId": "D3-ST", "techniqueName": "Session Termination", "tactic": "Evict", "url": "https://d3fend.mitre.org/technique/d3f:SessionTermination/"}
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-db", "act-monitor", "act-iam"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-baseline-validate"],
+        "resultArtifactInStateIds": ["asi-validate-approve"]
+      },
+      "proc-approve": {
+        "id": "proc-approve",
+        "name": "Authorize limited release",
+        "notes": "The incident commander and service owner sign the go/no-go record. Require verified containment, preserved evidence, closed exposure, retired credentials, clean tests, working alerts and named rollback authority. Record accepted residual risks. Keep the service restricted if a critical check is unresolved.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic", "role-owner"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-brief-approve", "asi-validate-approve"],
+        "resultArtifactInStateIds": ["asi-approve-canary"]
+      },
+      "proc-canary": {
+        "id": "proc-canary",
+        "name": "Canary a clean pool",
+        "notes": "Route a small approved traffic share to a verified replacement. Compare errors, latency, sign-ins, transaction integrity and egress with the agreed baseline. On renewed indicators, withdraw routing, preserve new evidence and return to containment. On service regression, switch to a clean fallback or maintenance page.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-standby",
+        "associatedRoleIds": ["role-edge", "role-owner", "role-soc"],
+        "activityImpacts": [{"id": "imp-canary-standby", "paragonId": "pg-standby", "newValue": 0.98}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-RNA",
+            "techniqueName": "Restore Network Access",
+            "tactic": "Restore",
+            "url": "https://d3fend.mitre.org/technique/d3f:RestoreNetworkAccess/"
+          },
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edge", "act-monitor", "act-siem"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-approve-canary"],
+        "resultArtifactInStateIds": ["asi-canary-traffic"]
+      },
+      "proc-traffic": {
+        "id": "proc-traffic",
+        "name": "Restore normal traffic",
+        "notes": "Increase traffic only after each agreed observation interval passes. Test each node through the load balancer, reconcile delayed work and obtain owner acceptance. Record recovery time against service objectives. Keep redundant protection active and retire temporary restrictions only with approved change records.",
+        "objectives": ["REMEDIATION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-primary",
+        "associatedRoleIds": ["role-owner", "role-edge"],
+        "activityImpacts": [{"id": "imp-traffic-primary", "paragonId": "pg-primary", "newValue": 0.99}],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-ms", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-RNA",
+            "techniqueName": "Restore Network Access",
+            "tactic": "Restore",
+            "url": "https://d3fend.mitre.org/technique/d3f:RestoreNetworkAccess/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-edge", "act-monitor", "act-case"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-canary-traffic"],
+        "resultArtifactInStateIds": ["asi-traffic-watch"]
+      },
+      "proc-review": {
+        "id": "proc-review",
+        "name": "Monitor & close",
+        "notes": "Agree a monitoring window, escalate any recurrence, document outstanding work and require explicit acceptance of closure.",
+        "objectives": ["PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-assurance",
+        "associatedRoleIds": ["role-ic"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-cert", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": ["proc-watch", "proc-report", "proc-lessons", "proc-close"],
+        "resourceIds": [],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-recover-review"],
+        "resultArtifactInStateIds": []
+      },
+      "proc-watch": {
+        "id": "proc-watch",
+        "name": "Monitor for recurrence",
+        "notes": "Assign a SOC owner and an end time for enhanced monitoring covering a representative business cycle. Watch for new worker child processes, web-root drift, anomalous access with replaced identities, unexpected exports and egress. Reopen containment for a recurrence. Extend the window if telemetry is missing.",
+        "objectives": ["PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-telemetry",
+        "associatedRoleIds": ["role-soc"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-cert", "ref-nist"],
+        "mitreTechniques": [
+          {"techniqueId": "T1059.003", "techniqueName": "Windows Command Shell", "tactic": "Execution", "url": "https://attack.mitre.org/techniques/T1059/003/"},
+          {"techniqueId": "T1505.003", "techniqueName": "Web Shell", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1505/003/"},
+          {"techniqueId": "T1078", "techniqueName": "Valid Accounts", "tactic": "Persistence", "url": "https://attack.mitre.org/techniques/T1078/"}
+        ],
+        "mitreDefend": [
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          },
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          },
+          {
+            "techniqueId": "D3-NTA",
+            "techniqueName": "Network Traffic Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-siem", "act-edr", "act-net"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-traffic-watch"],
+        "resultArtifactInStateIds": ["asi-watch-report"]
+      },
+      "proc-report": {
+        "id": "proc-report",
+        "name": "Reconcile incident impact",
+        "notes": "Finalize affected systems, downtime, data findings, unresolved exposure and timeline with the data owner. Reassess notices and complete required updates. Record outstanding obligations, owners and deadlines, the evidence retention decision and any legal hold. Communicate service status through the approved channel.",
+        "objectives": ["PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-records",
+        "associatedRoleIds": ["role-privacy", "role-comms", "role-data"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-brief-report", "asi-watch-report"],
+        "resultArtifactInStateIds": ["asi-report-lessons"]
+      },
+      "proc-lessons": {
+        "id": "proc-lessons",
+        "name": "Test corrective actions",
+        "notes": "Review why the exposure persisted. Assign due dates for inventory gaps, patch coverage, excess identity permissions and missing audit sources. Validate detections with benign test telemetry and rehearse farm recovery without real secrets. Record time to containment, trust replacement coverage and recovery time.",
+        "objectives": ["PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-integrity",
+        "associatedRoleIds": ["role-soc", "role-web", "role-iam"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-cert", "ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [
+          {"techniqueId": "D3-SU", "techniqueName": "Software Update", "tactic": "Harden", "url": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/"},
+          {
+            "techniqueId": "D3-PSA",
+            "techniqueName": "Process Spawn Analysis",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/"
+          },
+          {
+            "techniqueId": "D3-FIM",
+            "techniqueName": "File Integrity Monitoring",
+            "tactic": "Detect",
+            "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/"
+          }
+        ],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case", "act-fleet", "act-siem"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-report-lessons"],
+        "resultArtifactInStateIds": ["asi-lessons-close"]
+      },
+      "proc-close": {
+        "id": "proc-close",
+        "name": "Approve case closure",
+        "notes": "Require a completed watch review, verified service and identity recovery, evidence custody, resolved reporting decisions and tracked follow-up owners. Document any approved exclusions for a blocked attempt. If conditions fail, return to the responsible phase. Obtain commander and service owner sign-off and archive the restricted closure report.",
+        "objectives": ["PREVENTION"],
+        "actionType": "MANUAL",
+        "paragonId": "pg-root",
+        "associatedRoleIds": ["role-ic", "role-owner"],
+        "activityImpacts": [],
+        "externalReferences": [],
+        "relatedReferenceIds": ["ref-nist"],
+        "mitreTechniques": [],
+        "mitreDefend": [],
+        "status": "UNSPECIFIED",
+        "startDate": null,
+        "endDate": null,
+        "subProcessIds": [],
+        "resourceIds": ["act-case", "act-evidence"],
+        "resourceUsedIds": [],
+        "artifactInStateUsedIds": ["asi-lessons-close"],
+        "resultArtifactInStateIds": ["asi-close-archive"]
+      }
+    },
+    "artifacts": {
+      "art-alert": {
+        "id": "art-alert",
+        "name": "Alert",
+        "stateIds": ["as-alert-received"]
+      },
+      "art-case": {
+        "id": "art-case",
+        "name": "Case",
+        "stateIds": ["as-case-classified", "as-case-opened", "as-case-prioritized"]
+      },
+      "art-isolation": {
+        "id": "art-isolation",
+        "name": "Isolation",
+        "stateIds": ["as-isolation-verified"]
+      },
+      "art-evidence": {
+        "id": "art-evidence",
+        "name": "Evidence",
+        "stateIds": ["as-evidence-sealed", "as-evidence-volatile"]
+      },
+      "art-data": {
+        "id": "art-data",
+        "name": "Data",
+        "stateIds": ["as-data-assessed"]
+      },
+      "art-briefing": {
+        "id": "art-briefing",
+        "name": "Briefing",
+        "stateIds": ["as-briefing-issued"]
+      },
+      "art-baseline": {
+        "id": "art-baseline",
+        "name": "Baseline",
+        "stateIds": ["as-baseline-passed"]
+      },
+      "art-service": {
+        "id": "art-service",
+        "name": "Service",
+        "stateIds": ["as-service-accepted"]
+      },
+      "art-inventory": {
+        "id": "art-inventory",
+        "name": "Inventory",
+        "stateIds": ["as-inventory-scoped"]
+      },
+      "art-timeline": {
+        "id": "art-timeline",
+        "name": "Timeline",
+        "stateIds": ["as-timeline-triaged", "as-timeline-bounded"]
+      },
+      "art-edge": {
+        "id": "art-edge",
+        "name": "Edge",
+        "stateIds": ["as-edge-restricted"]
+      },
+      "art-hosts": {
+        "id": "art-hosts",
+        "name": "Hosts",
+        "stateIds": ["as-hosts-isolated", "as-hosts-reviewed"]
+      },
+      "art-identity": {
+        "id": "art-identity",
+        "name": "Identity",
+        "stateIds": ["as-identity-restricted", "as-identity-scoped"]
+      },
+      "art-logs": {
+        "id": "art-logs",
+        "name": "Logs",
+        "stateIds": ["as-logs-retained"]
+      },
+      "art-secrets": {
+        "id": "art-secrets",
+        "name": "Secrets",
+        "stateIds": ["as-secrets-scoped", "as-secrets-retired"]
+      },
+      "art-notice-log": {
+        "id": "art-notice-log",
+        "name": "Notice log",
+        "stateIds": ["as-notice-log-reviewed", "as-notice-log-updated"]
+      },
+      "art-build": {
+        "id": "art-build",
+        "name": "Build",
+        "stateIds": ["as-build-verified"]
+      },
+      "art-updates": {
+        "id": "art-updates",
+        "name": "Updates",
+        "stateIds": ["as-updates-verified"]
+      },
+      "art-farm-keys": {
+        "id": "art-farm-keys",
+        "name": "Farm keys",
+        "stateIds": ["as-farm-keys-renewed"]
+      },
+      "art-tests": {
+        "id": "art-tests",
+        "name": "Tests",
+        "stateIds": ["as-tests-passed"]
+      },
+      "art-release": {
+        "id": "art-release",
+        "name": "Release",
+        "stateIds": ["as-release-approved"]
+      },
+      "art-canary": {
+        "id": "art-canary",
+        "name": "Canary",
+        "stateIds": ["as-canary-stable"]
+      },
+      "art-watch": {
+        "id": "art-watch",
+        "name": "Watch",
+        "stateIds": ["as-watch-reviewed"]
+      },
+      "art-actions": {
+        "id": "art-actions",
+        "name": "Actions",
+        "stateIds": ["as-actions-assigned"]
+      },
+      "art-closure-report": {
+        "id": "art-closure-report",
+        "name": "Closure report",
+        "stateIds": ["as-closure-report-approved"]
+      }
+    },
+    "artifactStates": {
+      "as-alert-received": {
+        "id": "as-alert-received",
+        "name": "received",
+        "artifactName": "Alert",
+        "achievedStatus": false,
+        "instanceIds": ["asi-external-intake"]
+      },
+      "as-case-classified": {
+        "id": "as-case-classified",
+        "name": "classified",
+        "artifactName": "Case",
+        "achievedStatus": false,
+        "instanceIds": ["asi-triage-contain", "asi-triage-preserve", "asi-decision-edge", "asi-decision-revoke", "asi-decision-severity"]
+      },
+      "as-isolation-verified": {
+        "id": "as-isolation-verified",
+        "name": "verified",
+        "artifactName": "Isolation",
+        "achievedStatus": false,
+        "instanceIds": ["asi-contain-scope", "asi-verify-stop-timeline"]
+      },
+      "as-evidence-sealed": {
+        "id": "as-evidence-sealed",
+        "name": "sealed",
+        "artifactName": "Evidence",
+        "achievedStatus": false,
+        "instanceIds": ["asi-preserve-scope", "asi-custody-timeline", "asi-custody-clean"]
+      },
+      "as-data-assessed": {
+        "id": "as-data-assessed",
+        "name": "assessed",
+        "artifactName": "Data",
+        "achievedStatus": false,
+        "instanceIds": ["asi-scope-notify", "asi-scope-repair", "asi-data-notices", "asi-data-clean"]
+      },
+      "as-briefing-issued": {
+        "id": "as-briefing-issued",
+        "name": "issued",
+        "artifactName": "Briefing",
+        "achievedStatus": false,
+        "instanceIds": ["asi-notify-recover", "asi-brief-approve", "asi-brief-report"]
+      },
+      "as-baseline-passed": {
+        "id": "as-baseline-passed",
+        "name": "passed",
+        "artifactName": "Baseline",
+        "achievedStatus": false,
+        "instanceIds": ["asi-repair-recover", "asi-baseline-validate"]
+      },
+      "as-service-accepted": {
+        "id": "as-service-accepted",
+        "name": "accepted",
+        "artifactName": "Service",
+        "achievedStatus": false,
+        "instanceIds": ["asi-recover-review", "asi-traffic-watch"]
+      },
+      "as-case-opened": {
+        "id": "as-case-opened",
+        "name": "opened",
+        "artifactName": "Case",
+        "achievedStatus": false,
+        "instanceIds": ["asi-intake-exposure", "asi-intake-volatile"]
+      },
+      "as-inventory-scoped": {
+        "id": "as-inventory-scoped",
+        "name": "scoped",
+        "artifactName": "Inventory",
+        "achievedStatus": false,
+        "instanceIds": ["asi-exposure-correlate"]
+      },
+      "as-timeline-triaged": {
+        "id": "as-timeline-triaged",
+        "name": "triaged",
+        "artifactName": "Timeline",
+        "achievedStatus": false,
+        "instanceIds": ["asi-correlate-decision"]
+      },
+      "as-edge-restricted": {
+        "id": "as-edge-restricted",
+        "name": "restricted",
+        "artifactName": "Edge",
+        "achievedStatus": false,
+        "instanceIds": ["asi-edge-isolate"]
+      },
+      "as-hosts-isolated": {
+        "id": "as-hosts-isolated",
+        "name": "isolated",
+        "artifactName": "Hosts",
+        "achievedStatus": false,
+        "instanceIds": ["asi-isolate-verify-stop"]
+      },
+      "as-identity-restricted": {
+        "id": "as-identity-restricted",
+        "name": "restricted",
+        "artifactName": "Identity",
+        "achievedStatus": false,
+        "instanceIds": ["asi-revoke-verify-stop"]
+      },
+      "as-evidence-volatile": {
+        "id": "as-evidence-volatile",
+        "name": "volatile",
+        "artifactName": "Evidence",
+        "achievedStatus": false,
+        "instanceIds": ["asi-volatile-retain"]
+      },
+      "as-logs-retained": {
+        "id": "as-logs-retained",
+        "name": "retained",
+        "artifactName": "Logs",
+        "achievedStatus": false,
+        "instanceIds": ["asi-retain-custody"]
+      },
+      "as-timeline-bounded": {
+        "id": "as-timeline-bounded",
+        "name": "bounded",
+        "artifactName": "Timeline",
+        "achievedStatus": false,
+        "instanceIds": ["asi-timeline-hunt", "asi-timeline-trust"]
+      },
+      "as-hosts-reviewed": {
+        "id": "as-hosts-reviewed",
+        "name": "reviewed",
+        "artifactName": "Hosts",
+        "achievedStatus": false,
+        "instanceIds": ["asi-hunt-data"]
+      },
+      "as-secrets-scoped": {
+        "id": "as-secrets-scoped",
+        "name": "scoped",
+        "artifactName": "Secrets",
+        "achievedStatus": false,
+        "instanceIds": ["asi-trust-pivot", "asi-trust-machine-keys"]
+      },
+      "as-identity-scoped": {
+        "id": "as-identity-scoped",
+        "name": "scoped",
+        "artifactName": "Identity",
+        "achievedStatus": false,
+        "instanceIds": ["asi-pivot-data"]
+      },
+      "as-case-prioritized": {
+        "id": "as-case-prioritized",
+        "name": "prioritized",
+        "artifactName": "Case",
+        "achievedStatus": false,
+        "instanceIds": ["asi-severity-notices"]
+      },
+      "as-notice-log-reviewed": {
+        "id": "as-notice-log-reviewed",
+        "name": "reviewed",
+        "artifactName": "Notice log",
+        "achievedStatus": false,
+        "instanceIds": ["asi-notices-brief"]
+      },
+      "as-build-verified": {
+        "id": "as-build-verified",
+        "name": "verified",
+        "artifactName": "Build",
+        "achievedStatus": false,
+        "instanceIds": ["asi-clean-patch"]
+      },
+      "as-updates-verified": {
+        "id": "as-updates-verified",
+        "name": "verified",
+        "artifactName": "Updates",
+        "achievedStatus": false,
+        "instanceIds": ["asi-patch-machine-keys"]
+      },
+      "as-farm-keys-renewed": {
+        "id": "as-farm-keys-renewed",
+        "name": "renewed",
+        "artifactName": "Farm keys",
+        "achievedStatus": false,
+        "instanceIds": ["asi-machine-keys-rotate"]
+      },
+      "as-secrets-retired": {
+        "id": "as-secrets-retired",
+        "name": "retired",
+        "artifactName": "Secrets",
+        "achievedStatus": false,
+        "instanceIds": ["asi-rotate-baseline"]
+      },
+      "as-tests-passed": {
+        "id": "as-tests-passed",
+        "name": "passed",
+        "artifactName": "Tests",
+        "achievedStatus": false,
+        "instanceIds": ["asi-validate-approve"]
+      },
+      "as-release-approved": {
+        "id": "as-release-approved",
+        "name": "approved",
+        "artifactName": "Release",
+        "achievedStatus": false,
+        "instanceIds": ["asi-approve-canary"]
+      },
+      "as-canary-stable": {
+        "id": "as-canary-stable",
+        "name": "stable",
+        "artifactName": "Canary",
+        "achievedStatus": false,
+        "instanceIds": ["asi-canary-traffic"]
+      },
+      "as-watch-reviewed": {
+        "id": "as-watch-reviewed",
+        "name": "reviewed",
+        "artifactName": "Watch",
+        "achievedStatus": false,
+        "instanceIds": ["asi-watch-report"]
+      },
+      "as-notice-log-updated": {
+        "id": "as-notice-log-updated",
+        "name": "updated",
+        "artifactName": "Notice log",
+        "achievedStatus": false,
+        "instanceIds": ["asi-report-lessons"]
+      },
+      "as-actions-assigned": {
+        "id": "as-actions-assigned",
+        "name": "assigned",
+        "artifactName": "Actions",
+        "achievedStatus": false,
+        "instanceIds": ["asi-lessons-close"]
+      },
+      "as-closure-report-approved": {
+        "id": "as-closure-report-approved",
+        "name": "approved",
+        "artifactName": "Closure report",
+        "achievedStatus": false,
+        "instanceIds": ["asi-close-archive"]
+      }
+    },
+    "artifactStateInstances": {
+      "asi-external-intake": {
+        "id": "asi-external-intake",
+        "originatingActivity": null,
+        "usedByActivity": "proc-intake"
+      },
+      "asi-triage-contain": {
+        "id": "asi-triage-contain",
+        "originatingActivity": "proc-triage",
+        "usedByActivity": "proc-contain"
+      },
+      "asi-triage-preserve": {
+        "id": "asi-triage-preserve",
+        "originatingActivity": "proc-triage",
+        "usedByActivity": "proc-preserve"
+      },
+      "asi-contain-scope": {
+        "id": "asi-contain-scope",
+        "originatingActivity": "proc-contain",
+        "usedByActivity": "proc-scope"
+      },
+      "asi-preserve-scope": {
+        "id": "asi-preserve-scope",
+        "originatingActivity": "proc-preserve",
+        "usedByActivity": "proc-scope"
+      },
+      "asi-scope-notify": {
+        "id": "asi-scope-notify",
+        "originatingActivity": "proc-scope",
+        "usedByActivity": "proc-notify"
+      },
+      "asi-scope-repair": {
+        "id": "asi-scope-repair",
+        "originatingActivity": "proc-scope",
+        "usedByActivity": "proc-repair"
+      },
+      "asi-notify-recover": {
+        "id": "asi-notify-recover",
+        "originatingActivity": "proc-notify",
+        "usedByActivity": "proc-recover"
+      },
+      "asi-repair-recover": {
+        "id": "asi-repair-recover",
+        "originatingActivity": "proc-repair",
+        "usedByActivity": "proc-recover"
+      },
+      "asi-recover-review": {
+        "id": "asi-recover-review",
+        "originatingActivity": "proc-recover",
+        "usedByActivity": "proc-review"
+      },
+      "asi-intake-exposure": {
+        "id": "asi-intake-exposure",
+        "originatingActivity": "proc-intake",
+        "usedByActivity": "proc-exposure"
+      },
+      "asi-intake-volatile": {
+        "id": "asi-intake-volatile",
+        "originatingActivity": "proc-intake",
+        "usedByActivity": "proc-volatile"
+      },
+      "asi-exposure-correlate": {
+        "id": "asi-exposure-correlate",
+        "originatingActivity": "proc-exposure",
+        "usedByActivity": "proc-correlate"
+      },
+      "asi-correlate-decision": {
+        "id": "asi-correlate-decision",
+        "originatingActivity": "proc-correlate",
+        "usedByActivity": "proc-decision"
+      },
+      "asi-decision-edge": {
+        "id": "asi-decision-edge",
+        "originatingActivity": "proc-decision",
+        "usedByActivity": "proc-edge"
+      },
+      "asi-decision-revoke": {
+        "id": "asi-decision-revoke",
+        "originatingActivity": "proc-decision",
+        "usedByActivity": "proc-revoke"
+      },
+      "asi-decision-severity": {
+        "id": "asi-decision-severity",
+        "originatingActivity": "proc-decision",
+        "usedByActivity": "proc-severity"
+      },
+      "asi-edge-isolate": {
+        "id": "asi-edge-isolate",
+        "originatingActivity": "proc-edge",
+        "usedByActivity": "proc-isolate"
+      },
+      "asi-isolate-verify-stop": {
+        "id": "asi-isolate-verify-stop",
+        "originatingActivity": "proc-isolate",
+        "usedByActivity": "proc-verify-stop"
+      },
+      "asi-revoke-verify-stop": {
+        "id": "asi-revoke-verify-stop",
+        "originatingActivity": "proc-revoke",
+        "usedByActivity": "proc-verify-stop"
+      },
+      "asi-volatile-retain": {
+        "id": "asi-volatile-retain",
+        "originatingActivity": "proc-volatile",
+        "usedByActivity": "proc-retain"
+      },
+      "asi-retain-custody": {
+        "id": "asi-retain-custody",
+        "originatingActivity": "proc-retain",
+        "usedByActivity": "proc-custody"
+      },
+      "asi-custody-timeline": {
+        "id": "asi-custody-timeline",
+        "originatingActivity": "proc-custody",
+        "usedByActivity": "proc-timeline"
+      },
+      "asi-custody-clean": {
+        "id": "asi-custody-clean",
+        "originatingActivity": "proc-custody",
+        "usedByActivity": "proc-clean"
+      },
+      "asi-verify-stop-timeline": {
+        "id": "asi-verify-stop-timeline",
+        "originatingActivity": "proc-verify-stop",
+        "usedByActivity": "proc-timeline"
+      },
+      "asi-timeline-hunt": {
+        "id": "asi-timeline-hunt",
+        "originatingActivity": "proc-timeline",
+        "usedByActivity": "proc-hunt"
+      },
+      "asi-timeline-trust": {
+        "id": "asi-timeline-trust",
+        "originatingActivity": "proc-timeline",
+        "usedByActivity": "proc-trust"
+      },
+      "asi-hunt-data": {
+        "id": "asi-hunt-data",
+        "originatingActivity": "proc-hunt",
+        "usedByActivity": "proc-data"
+      },
+      "asi-trust-pivot": {
+        "id": "asi-trust-pivot",
+        "originatingActivity": "proc-trust",
+        "usedByActivity": "proc-pivot"
+      },
+      "asi-trust-machine-keys": {
+        "id": "asi-trust-machine-keys",
+        "originatingActivity": "proc-trust",
+        "usedByActivity": "proc-machine-keys"
+      },
+      "asi-pivot-data": {
+        "id": "asi-pivot-data",
+        "originatingActivity": "proc-pivot",
+        "usedByActivity": "proc-data"
+      },
+      "asi-data-notices": {
+        "id": "asi-data-notices",
+        "originatingActivity": "proc-data",
+        "usedByActivity": "proc-notices"
+      },
+      "asi-data-clean": {
+        "id": "asi-data-clean",
+        "originatingActivity": "proc-data",
+        "usedByActivity": "proc-clean"
+      },
+      "asi-severity-notices": {
+        "id": "asi-severity-notices",
+        "originatingActivity": "proc-severity",
+        "usedByActivity": "proc-notices"
+      },
+      "asi-notices-brief": {
+        "id": "asi-notices-brief",
+        "originatingActivity": "proc-notices",
+        "usedByActivity": "proc-brief"
+      },
+      "asi-brief-approve": {
+        "id": "asi-brief-approve",
+        "originatingActivity": "proc-brief",
+        "usedByActivity": "proc-approve"
+      },
+      "asi-brief-report": {
+        "id": "asi-brief-report",
+        "originatingActivity": "proc-brief",
+        "usedByActivity": "proc-report"
+      },
+      "asi-clean-patch": {
+        "id": "asi-clean-patch",
+        "originatingActivity": "proc-clean",
+        "usedByActivity": "proc-patch"
+      },
+      "asi-patch-machine-keys": {
+        "id": "asi-patch-machine-keys",
+        "originatingActivity": "proc-patch",
+        "usedByActivity": "proc-machine-keys"
+      },
+      "asi-machine-keys-rotate": {
+        "id": "asi-machine-keys-rotate",
+        "originatingActivity": "proc-machine-keys",
+        "usedByActivity": "proc-rotate"
+      },
+      "asi-rotate-baseline": {
+        "id": "asi-rotate-baseline",
+        "originatingActivity": "proc-rotate",
+        "usedByActivity": "proc-baseline"
+      },
+      "asi-baseline-validate": {
+        "id": "asi-baseline-validate",
+        "originatingActivity": "proc-baseline",
+        "usedByActivity": "proc-validate"
+      },
+      "asi-validate-approve": {
+        "id": "asi-validate-approve",
+        "originatingActivity": "proc-validate",
+        "usedByActivity": "proc-approve"
+      },
+      "asi-approve-canary": {
+        "id": "asi-approve-canary",
+        "originatingActivity": "proc-approve",
+        "usedByActivity": "proc-canary"
+      },
+      "asi-canary-traffic": {
+        "id": "asi-canary-traffic",
+        "originatingActivity": "proc-canary",
+        "usedByActivity": "proc-traffic"
+      },
+      "asi-traffic-watch": {
+        "id": "asi-traffic-watch",
+        "originatingActivity": "proc-traffic",
+        "usedByActivity": "proc-watch"
+      },
+      "asi-watch-report": {
+        "id": "asi-watch-report",
+        "originatingActivity": "proc-watch",
+        "usedByActivity": "proc-report"
+      },
+      "asi-report-lessons": {
+        "id": "asi-report-lessons",
+        "originatingActivity": "proc-report",
+        "usedByActivity": "proc-lessons"
+      },
+      "asi-lessons-close": {
+        "id": "asi-lessons-close",
+        "originatingActivity": "proc-lessons",
+        "usedByActivity": "proc-close"
+      },
+      "asi-close-archive": {
+        "id": "asi-close-archive",
+        "originatingActivity": "proc-close",
+        "usedByActivity": null
+      }
+    },
+    "actuators": {
+      "act-case": {
+        "id": "act-case",
+        "name": "Restricted incident log",
+        "actuatorType": "MACHINE"
+      },
+      "act-siem": {
+        "id": "act-siem",
+        "name": "SIEM and central log archive",
+        "actuatorType": "MACHINE"
+      },
+      "act-edr": {
+        "id": "act-edr",
+        "name": "Endpoint detection and response",
+        "actuatorType": "MACHINE"
+      },
+      "act-edge": {
+        "id": "act-edge",
+        "name": "WAF and load balancer",
+        "actuatorType": "MACHINE"
+      },
+      "act-net": {
+        "id": "act-net",
+        "name": "Firewall and network flow logs",
+        "actuatorType": "MACHINE"
+      },
+      "act-evidence": {
+        "id": "act-evidence",
+        "name": "Evidence vault and acquisition tools",
+        "actuatorType": "MACHINE"
+      },
+      "act-fleet": {
+        "id": "act-fleet",
+        "name": "Asset and patch inventory",
+        "actuatorType": "MACHINE"
+      },
+      "act-iam": {
+        "id": "act-iam",
+        "name": "Identity provider and audit logs",
+        "actuatorType": "MACHINE"
+      },
+      "act-vault": {
+        "id": "act-vault",
+        "name": "Secrets manager",
+        "actuatorType": "MACHINE"
+      },
+      "act-db": {
+        "id": "act-db",
+        "name": "Database audit and integrity logs",
+        "actuatorType": "MACHINE"
+      },
+      "act-build": {
+        "id": "act-build",
+        "name": "Trusted image and deployment pipeline",
+        "actuatorType": "MACHINE"
+      },
+      "act-monitor": {
+        "id": "act-monitor",
+        "name": "Synthetic service monitoring",
+        "actuatorType": "MACHINE"
+      }
+    },
+    "externalReferences": {
+      "ref-ms": {
+        "id": "ref-ms",
+        "name": "Microsoft Security — ASP.NET and IIS response guidance",
+        "referenceType": "BEST_PRACTICE",
+        "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-Microsoft-defender-guidance/"
+      },
+      "ref-cert": {
+        "id": "ref-cert",
+        "name": "CERT-EU — ARTEX threat assessment",
+        "referenceType": "BEST_PRACTICE",
+        "url": "https://www.cert.europa.eu/blog/from-penetration-testing-to-cyber-threat-beware-of-artex"
+      },
+      "ref-nist": {
+        "id": "ref-nist",
+        "name": "NIST SP 800-61 Rev. 3 — Incident response",
+        "referenceType": "BEST_PRACTICE",
+        "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      },
+      "ref-update": {
+        "id": "ref-update",
+        "name": "Microsoft Security Update Guide — CVE-2026-142748",
+        "referenceType": "BEST_PRACTICE",
+        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+    },
+    "roles": {
+      "role-ic": {
+        "id": "role-ic",
+        "name": "Incident commander"
+      },
+      "role-soc": {
+        "id": "role-soc",
+        "name": "SOC analyst"
+      },
+      "role-dfir": {
+        "id": "role-dfir",
+        "name": "Forensics lead"
+      },
+      "role-edge": {
+        "id": "role-edge",
+        "name": "Network lead"
+      },
+      "role-web": {
+        "id": "role-web",
+        "name": "IIS administrator"
+      },
+      "role-iam": {
+        "id": "role-iam",
+        "name": "Identity lead"
+      },
+      "role-owner": {
+        "id": "role-owner",
+        "name": "Service owner"
+      },
+      "role-data": {
+        "id": "role-data",
+        "name": "Data owner"
+      },
+      "role-privacy": {
+        "id": "role-privacy",
+        "name": "Privacy & legal lead"
+      },
+      "role-comms": {
+        "id": "role-comms",
+        "name": "Communications lead"
+      }
+    },
+    "symbiosis": {
+      "businessObjectives": {
+        "bo-access": {
+          "id": "bo-access",
+          "scope": "Affected IIS nodes and service identities",
+          "purpose": "Stop unauthorized access across the farm",
+          "viewpoint": "Incident commander",
+          "context": "Removing a node from routing does not end existing sessions.",
+          "relatedObjectiveIds": [],
+          "paragonId": "pg-access"
+        },
+        "bo-keys": {
+          "id": "bo-keys",
+          "scope": "All affected trust groups and consumers",
+          "purpose": "Prevent reuse of exposed secrets",
+          "viewpoint": "Identity lead",
+          "context": "Shared credentials can outlive a host rebuild.",
+          "relatedObjectiveIds": [],
+          "paragonId": "pg-keys"
+        },
+        "bo-service": {
+          "id": "bo-service",
+          "scope": "Customer-facing portal",
+          "purpose": "Restore trustworthy service within the recovery objective",
+          "viewpoint": "Service owner",
+          "context": "Service acceptance requires both customer access and data integrity.",
+          "relatedObjectiveIds": [],
+          "paragonId": "pg-service"
+        }
+      },
+      "securityMeasurementGoals": {
+        "smg-access": {
+          "id": "smg-access",
+          "viewpoint": "Incident commander",
+          "context": "Removing a node from routing does not end existing sessions.",
+          "scope": "Affected IIS nodes and service identities",
+          "purpose": "Stop unauthorized access across the farm",
+          "focus": "Time to verified containment",
+          "criteria": "Meet the agreed severity target and record any deviation.",
+          "businessObjectiveIds": ["bo-access"],
+          "paragonId": "pg-access"
+        },
+        "smg-keys": {
+          "id": "smg-keys",
+          "viewpoint": "Identity lead",
+          "context": "Shared credentials can outlive a host rebuild.",
+          "scope": "All affected trust groups and consumers",
+          "purpose": "Prevent reuse of exposed secrets",
+          "focus": "Verified trust replacement",
+          "criteria": "Require 100% verified replacement and invalidation before release.",
+          "businessObjectiveIds": ["bo-keys"],
+          "paragonId": "pg-keys"
+        },
+        "smg-service": {
+          "id": "smg-service",
+          "viewpoint": "Service owner",
+          "context": "Service acceptance requires both customer access and data integrity.",
+          "scope": "Customer-facing portal",
+          "purpose": "Restore trustworthy service within the recovery objective",
+          "focus": "Duration of customer disruption",
+          "criteria": "Compare with the approved service recovery time objective.",
+          "businessObjectiveIds": ["bo-service"],
+          "paragonId": "pg-service"
+        }
+      },
+      "securityMetrics": {
+        "sm-access": {
+          "id": "sm-access",
+          "description": "Time to containment (minutes)",
+          "goal": "Meet the agreed severity target and record any deviation.",
+          "baseMeasurementIds": ["bm-alert", "bm-isolation"],
+          "method": "Subtract the first credible alert time from the final verified containment time in UTC minutes.",
+          "measurementFunction": "Subtract the first credible alert time from the final verified containment time in UTC minutes.",
+          "interpretation": "Until every affected node and identity is covered, report containment as pending. Recalculate if scope expands.",
+          "reporting": "Report at each incident briefing.",
+          "smgIds": ["smg-access"]
+        },
+        "sm-keys": {
+          "id": "sm-keys",
+          "description": "Verified replacement coverage",
+          "goal": "Require 100% verified replacement and invalidation before release.",
+          "baseMeasurementIds": ["bm-exposed", "bm-replaced"],
+          "method": "100 × verified replacements / in-scope items. If none are in scope, record the reviewed exclusion.",
+          "measurementFunction": "100 × verified replacements / in-scope items. If none are in scope, record the reviewed exclusion.",
+          "interpretation": "An incomplete inventory is unknown. A pending item blocks normal traffic.",
+          "reporting": "Review before canary approval and at closure.",
+          "smgIds": ["smg-keys"]
+        },
+        "sm-service": {
+          "id": "sm-service",
+          "description": "Time to accepted service (minutes)",
+          "goal": "Compare with the approved service recovery time objective.",
+          "baseMeasurementIds": ["bm-start", "bm-end"],
+          "method": "Subtract disruption start from owner acceptance in UTC minutes. If there was no disruption, report not applicable.",
+          "measurementFunction": "Subtract disruption start from owner acceptance in UTC minutes. If there was no disruption, report not applicable.",
+          "interpretation": "Escalate a projected breach early. A successful canary alone does not end the outage.",
+          "reporting": "Submit at recovery and in the final report.",
+          "smgIds": ["smg-service"]
+        }
+      },
+      "baseMeasurements": {
+        "bm-alert": {"id": "bm-alert", "description": "First credible alert time (UTC)"},
+        "bm-isolation": {"id": "bm-isolation", "description": "Last verified network or identity containment time (UTC)"},
+        "bm-exposed": {"id": "bm-exposed", "description": "Unique potentially exposed credentials and key sets"},
+        "bm-replaced": {"id": "bm-replaced", "description": "Items reissued and verified on all consumers with prior access retired"},
+        "bm-start": {"id": "bm-start", "description": "First confirmed service disruption (UTC)"},
+        "bm-end": {"id": "bm-end", "description": "Owner acceptance of full service after validation (UTC)"}
+      },
+      "dependencyModelParagonIds": ["pg-access", "pg-keys", "pg-service"]
+    }
+  },
+  "representation": {
+    "dmViews": {},
+    "pbViews": {}
+  }
+}
